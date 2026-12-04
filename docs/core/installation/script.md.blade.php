@@ -12,6 +12,12 @@ A step-by-step guide on how to prepare a fully-functional **Development** enviro
 If you don't have access to a Linux box you can quickly setup one on [DigitalOcean](https://cloud.digitalocean.com) and other cloud providers.
 </x-alert>
 
+<x-alert type="info">
+The install script targets **Ubuntu 24.04 LTS** and **Ubuntu 26.04 LTS**. Ubuntu 22.04 LTS works as well, but its standard support ends in May 2027. Other Debian-based distributions may work on a best-effort basis. See the [Server Requirements](/docs/core/installation/requirements) for details.
+
+Upgrading an existing Core 3.13.0 node? Follow the [upgrade guide](/docs/core/releases/upgrade/node-24) instead.
+</x-alert>
+
 ## Getting Started
 
 The instructions on this page will guide you through creating a new user account with the correct privileges, installing and configuring ARK Core, then starting a relay instance and logging the output using the installation script.
@@ -23,7 +29,7 @@ sudo adduser ark
 sudo usermod -a -G sudo ark
 sudo su - ark
 
-bash <(curl -s https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh)
 
 ark relay:start
 
@@ -31,7 +37,7 @@ pm2 logs
 ```
 
 <x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@next` version is used. Proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. Proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
 </x-alert>
 
 ## Step-by-Step Installation via the Script
@@ -110,7 +116,15 @@ Here, we will use the `install.sh` script. This installs ARK Core and all of its
 Run the install script by copying and pasting this one line command into your terminal:
 
 ```bash
-bash <(curl -s https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh)
+bash <(curl -fsSL https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh)
+```
+
+If you prefer to read the script before running it, download it first:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh
+less install.sh
+bash install.sh
 ```
 
 You will be asked to input your user password to grant sudo privileges:
@@ -122,6 +136,20 @@ You will be asked to input your user password to grant sudo privileges:
 <x-alert type="warning">
 The install process might take a while, don’t interrupt it, wait for it to finish.
 </x-alert>
+
+The script runs without any further questions until Core itself is installed. Along the way it sets up the following:
+
+| Component | Details |
+| :-------- | :------ |
+| **Locale** | Generates `en_US.UTF-8` and sets it for the current shell and in `~/.bashrc` |
+| **NTP** | Installs and enables `systemd-timesyncd`, which keeps the server clock in sync. An accurate clock is required for forging in the correct slot |
+| **Node.js 24** | Installed from the NodeSource repository, pinned so it takes priority over the Ubuntu `nodejs` package |
+| **Yarn** | Installed from the Yarn apt repository |
+| **PM2 7** | Installed globally with Yarn, including `pm2-logrotate` (500MB per file, compressed, 7 files kept) |
+| **PostgreSQL 18** | Installed from the official PostgreSQL apt repository |
+| **Build tools** | `build-essential`, `python3`, `libpq-dev`, `jq`, `libjemalloc-dev` and other packages needed to compile native modules |
+| **System updates** | Runs a full `apt-get upgrade` and `dist-upgrade` |
+| **ARK Core** | Installed globally with Yarn as `@arkecosystem/core`. The script adds `$(yarn global bin)` to your `PATH` in `~/.bashrc` |
 
 ### Step 5: Select the Core network
 
@@ -137,7 +165,7 @@ Once the installation of dependencies and ARK Core is finished you will need to 
 ```
 
 <x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@next` version is used. After the following steps are completed, proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. After the following steps are completed, proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
 </x-alert>
 
 After you have made your selection, you will need to confirm by pressing `y` and confirm again with `enter`
@@ -174,18 +202,24 @@ Replace `<network_name>` with the appropriate custom or pre-defined network name
 
 ```bash
 Enter the database username: ark
-Enter the database password: password
+Enter the database password: <a strong password>
 Enter the database name: <network_name> # your chosen network name
 ```
 
-This will create a PostgreSQL role and database to be used for storing blockchain data.
+This will create a PostgreSQL role and database to be used for storing blockchain data, and store the credentials in Core's `.env` file (`CORE_DB_USERNAME`, `CORE_DB_PASSWORD` and `CORE_DB_DATABASE`).
+
+<x-alert type="info">
+The credentials are printed so you can confirm them before they are applied. If the user or database already exists you are asked whether to recreate it or keep it. An existing database is handed to the Core user, so Core can create its tables on PostgreSQL 15 and newer.
+</x-alert>
+
+Once the script is done it reloads your shell, so the `ark` command and the locale settings are available right away.
 
 ## Additional Devnet Steps
 
-When installing **Devnet** via the `install.sh` script, you'll also need to enter the following commands into your terminal to ensure the latest `@next` version is used:
+When installing **Devnet** via the `install.sh` script, you'll also need to enter the following commands into your terminal to ensure the latest `@rc` version is used:
 
 ```bash
-ark config:cli --channel=next
+ark config:cli --channel=rc
 rm -rf ~/.config/ark-core/ && ark config:publish --network=devnet --reset
 ```
 
@@ -203,3 +237,8 @@ That’s it, your installation is all set! 🎉
 <x-alert type="success">
 **Hint:** start a relay instance and log its output by entering the following command into your terminal: **`ark relay:start && pm2 logs`**
 </x-alert>
+
+## Next Steps
+
+* [Secure your server](/docs/core/security/intro) before you expose it to the internet, especially when running a forger.
+* Syncing from scratch can take a long time. If you or someone you trust already runs a synced node, [copy their database](/docs/core/deployment/snapshots#sharing-a-database-between-servers) instead.
