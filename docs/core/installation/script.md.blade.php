@@ -37,7 +37,7 @@ pm2 logs
 ```
 
 <x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@next` version is used. Proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. Proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
 </x-alert>
 
 ## Step-by-Step Installation via the Script
@@ -165,7 +165,7 @@ Once the installation of dependencies and ARK Core is finished you will need to 
 ```
 
 <x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@next` version is used. After the following steps are completed, proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. After the following steps are completed, proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
 </x-alert>
 
 After you have made your selection, you will need to confirm by pressing `y` and confirm again with `enter`
@@ -216,10 +216,10 @@ Once the script is done it reloads your shell, so the `ark` command and the loca
 
 ## Additional Devnet Steps
 
-When installing **Devnet** via the `install.sh` script, you'll also need to enter the following commands into your terminal to ensure the latest `@next` version is used:
+When installing **Devnet** via the `install.sh` script, you'll also need to enter the following commands into your terminal to ensure the latest `@rc` version is used:
 
 ```bash
-ark config:cli --channel=next
+ark config:cli --channel=rc
 rm -rf ~/.config/ark-core/ && ark config:publish --network=devnet --reset
 ```
 

@@ -4,10 +4,10 @@ title: Upgrade Guides - Core 3.13.0 to Node.js 24
 
 # Upgrading from Core 3.13.0
 
-Core `<version>` is a maintenance release that makes Core run on **Node.js 24** and current Ubuntu LTS releases. This guide is for nodes that run Core 3.13.0 and were set up with the [install script](/docs/core/installation/script), which usually means Ubuntu 18.04 - 22.04 with Node.js 16.
+Core `3.14.0` is a maintenance release that makes Core run on **Node.js 24** and current Ubuntu LTS releases. This guide is for nodes that run Core 3.13.0 and were set up with the [install script](/docs/core/installation/script), which usually means Ubuntu 18.04 - 22.04 with Node.js 16.
 
 <x-alert type="info">
-This is **not** a hard fork. It changes no consensus rules, milestones or network configuration, and nodes on 3.13.0 and `<version>` run side by side on the same network. You can upgrade at your own pace.
+This is **not** a hard fork. It changes no consensus rules, milestones or network configuration, and nodes on 3.13.0 and `3.14.0` run side by side on the same network. You can upgrade at your own pace.
 </x-alert>
 
 ## What Changed
@@ -21,8 +21,8 @@ This is **not** a hard fork. It changes no consensus rules, milestones or networ
 
 `ark update` can't upgrade to this release:
 
-* `<version>` is published under the `<tag>` npm tag, not `latest`. `ark update` only checks `latest`, so on a 3.13.0 node it reports that you are up to date.
-* Even if it found the release, it couldn't run: `<version>` needs Node.js 24, while Core 3.13.0 and its native modules only run on the Node.js version they were built for.
+* `3.14.0` is published under the `latest-node24` npm tag (`rc` on devnet), not `latest`. `ark update` only checks `latest`, so on a 3.13.0 node it reports that you are up to date.
+* Even if it found the release, it couldn't run: `3.14.0` needs Node.js 24, while Core 3.13.0 and its native modules only run on the Node.js version they were built for.
 
 So the upgrade is a deliberate, manual step. And because the new Node.js and PostgreSQL versions can't run 3.13.0, **don't upgrade the server that is currently forging**. Pick one of the approaches below.
 
@@ -41,7 +41,7 @@ Follow [Moving to a New Server](#moving-to-a-new-server) below.
 
 ### Alternative: Upgrade Your Existing Servers
 
-If you'd rather keep your existing servers, upgrade your **backup (relay) server first**. Once it runs `<version>` and is synced, forge on it temporarily while you upgrade your main forger. Follow [Upgrading in Place](#upgrading-in-place) below.
+If you'd rather keep your existing servers, upgrade your **backup (relay) server first**. Once it runs `3.14.0` and is synced, forge on it temporarily while you upgrade your main forger. Follow [Upgrading in Place](#upgrading-in-place) below.
 
 <x-alert type="danger">
 Never forge with the same delegate on two servers at the same time. Always stop the forger on one server **before** you start it on the other, or your node can cause a fork and get banned by its peers.
@@ -60,7 +60,7 @@ lsb_release -ds
 | Ubuntu | What to do |
 | :----- | :--------- |
 | **18.04 / 20.04** | Can't run Node.js 24. Upgrade Ubuntu first, one LTS release at a time, or set up a new server |
-| **22.04** | Can run `<version>`, but its standard support ends in **May 2027**. We recommend upgrading to 24.04 or 26.04 while you're at it |
+| **22.04** | Can run `3.14.0`, but its standard support ends in **May 2027**. We recommend upgrading to 24.04 or 26.04 while you're at it |
 | **24.04 / 26.04** | Ready. Continue with [Node.js](#step-2-nodejs) |
 
 ### Node.js Version and Manager
@@ -103,7 +103,7 @@ Upgrade in this order. Each step depends on the one before it.
 2. Node.js 24
 3. Yarn, PM2 and build tools
 4. PostgreSQL 18
-5. Core `<version>`
+5. Core `3.14.0`
 
 Start with your backup server. Stop Core before you begin, and stop the PM2 daemon, as it runs on the old Node.js version:
 
@@ -279,12 +279,23 @@ sudo apt-get update
 sudo apt-get dist-upgrade -y
 ```
 
-Remove the old Core version and install `<version>`. A clean install makes sure all native modules are built for Node.js 24. Your configuration in `~/.config/ark-core` and your database are not touched:
+Remove the old Core version and install `3.14.0`. A clean install makes sure all native modules are built for Node.js 24. Your configuration in `~/.config/ark-core` and your database are not touched:
 
 ```bash
 yarn global remove @arkecosystem/core
 yarn cache clean
-yarn global add @arkecosystem/core@<tag>
+```
+
+Then install the release for your network. On **mainnet**:
+
+```bash
+yarn global add @arkecosystem/core@latest-node24
+```
+
+On **devnet**:
+
+```bash
+yarn global add @arkecosystem/core@rc
 ```
 
 Make sure the `ark` command still comes from Yarn's global folder and shows the new version:
@@ -310,7 +321,7 @@ pm2 save --force
 
 ## Switching the Forger
 
-Once your backup server runs `<version>` and is fully synced, move forging to it. The order is important.
+Once your backup server runs `3.14.0` and is fully synced, move forging to it. The order is important.
 
 On the backup server, configure your delegate if you haven't already. Use the same BIP38 password or passphrase as on your forger:
 
@@ -341,7 +352,7 @@ The PM2 process name depends on your network and token. Use `pm2 list` to see th
 
 ## Moving to a New Server
 
-1. Set up a new server with Ubuntu 24.04 or 26.04 and install Core with the [install script](/docs/core/installation/script). Choose the same network as your current node and configure the database. Check that `ark version` shows `<version>`.
+1. Set up a new server with Ubuntu 24.04 or 26.04 and install Core with the [install script](/docs/core/installation/script). Choose the same network as your current node and configure the database. Check that `ark version` shows `3.14.0`.
 2. [Secure the new server](/docs/core/security/intro).
 3. Get the database onto the new server. Either let it sync from 0, or create a backup on your current 3.13.0 node and copy it over, as described in [Sharing a Database Between Servers](/docs/core/deployment/snapshots#sharing-a-database-between-servers).
 
@@ -358,7 +369,7 @@ Check where the `ark` command comes from with `which -a ark`. If there's more th
 
 ### Building Native Modules Fails
 
-Check that `node --version` is 24.22.1 or newer and that the build tools from [Step 3](#step-3-yarn-pm2-and-build-tools) are installed, then run `yarn global add @arkecosystem/core@<tag>` again.
+Check that `node --version` is 24.22.1 or newer and that the build tools from [Step 3](#step-3-yarn-pm2-and-build-tools) are installed, then run `yarn global add @arkecosystem/core@latest-node24` (or `@arkecosystem/core@rc` on devnet) again.
 
 ### `permission denied for schema public`
 
