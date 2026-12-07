@@ -184,17 +184,14 @@ This will create a PostgreSQL role and database to be used for storing blockchai
 
 ## Step 10: Starting ARK Relay process
 
-_NOTE: if you are going to operate on Devnet, before you start relay you will need to run this command to switch NPM channels to latest release (do not run this on Mainnet):_
+<x-alert type="info">
+Choosing DevNET in the install script installs the `rc` release and its configuration, so no further steps are needed for devnet.
+</x-alert>
+
+If you haven't opened a new shell since the install script finished, load the `ark` command first:
 
 ```bash
-# only run these on Devnet, before starting the relay process with 'ark relay:start'
-# !!! DO NOT RUN THESE ON MAINNET !!!
-ark config:cli --channel=next
-rm -rf ~/.config/ark-core/ && ark config:publish --network=devnet --reset
-```
-
-```bash
-ark config:cli --channel=next
+source ~/.bashrc
 ```
 
 To start the ARK relay process, and with it the synchronization process with the ARK blockchain, we need to start the relay process with our integrated CLI:

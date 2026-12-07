@@ -219,9 +219,9 @@
     />
     <x-ark-docs-sidebar-link
         path="/docs/core/releases"
-        name="3.13 to Node.js 24"
+        name="3.14"
         :children="[
-            ['path' => '/docs/core/releases/upgrade/node-24', 'name' => 'Upgrade Guide'],
+            ['path' => '/docs/core/releases/upgrade/node-24', 'name' => '3.14 Upgrade Guide'],
         ]"
     />
 </x-ark-docs-sidebar-group>

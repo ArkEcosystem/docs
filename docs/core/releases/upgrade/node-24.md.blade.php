@@ -12,16 +12,18 @@ This is **not** a hard fork. It changes no consensus rules, milestones or networ
 
 ## What Changed
 
-* Core requires **Node.js 24.22.1 or newer**, and refuses to install on older versions.
-* The install script now installs **PostgreSQL 18** and **PM2 7**, and supports **Ubuntu 22.04, 24.04 and 26.04** only.
+* Core requires **Node.js 24, version 24.22.3 or newer**, and refuses to install on other versions, including Node.js 25 and later.
+* The install script now installs **PostgreSQL 18** and **PM2 7**, asks for the network up front, and runs on **Debian and Ubuntu** only. We recommend Ubuntu 24.04 or 26.04.
 * `ark relay:share` has been removed. It relied on an ngrok agent that no longer works for free accounts. If you need a tunnel, run a current ngrok agent yourself, for example `ngrok http 4003`.
+* The P2P layer now uses the connection address as the peer IP and ignores `X-Forwarded-For`, and block processing pauses while blocks are removed.
+* 16 of the 64 mainnet seed peers were replaced. Nodes upgraded in place keep their old `peers.json`, which still shares 48 seeds with the new list.
 * Dependencies have been updated. Nothing changes in how you configure or run Core.
 
 ## Why `ark update` Doesn't Work
 
 `ark update` can't upgrade to this release:
 
-* `3.14.0` is published under the `latest-node24` npm tag (`rc` on devnet), not `latest`. `ark update` only checks `latest`, so on a 3.13.0 node it reports that you are up to date.
+* `3.14.0` is published under the `latest-node24` npm tag, not `latest`. On devnet the release is `3.14.0-rc.1` under the `rc` tag. `ark update` only checks `latest`, so on a 3.13.0 node it reports that you are up to date.
 * Even if it found the release, it couldn't run: `3.14.0` needs Node.js 24, while Core 3.13.0 and its native modules only run on the Node.js version they were built for.
 
 So the upgrade is a deliberate, manual step. And because the new Node.js and PostgreSQL versions can't run 3.13.0, **don't upgrade the server that is currently forging**. Pick one of the approaches below.
@@ -145,7 +147,7 @@ During each upgrade the NodeSource, Yarn and PostgreSQL apt repositories are dis
 
 ### Step 2: Node.js
 
-Remove Node.js versions installed by a version manager, so they don't shadow the system version. The install script does the same:
+Remove Node.js versions installed by a version manager, so they don't shadow the system version:
 
 ```bash
 sudo rm -rf /usr/local/{lib/node{,/.npm,_modules},bin,share/man}/{npm*,node*,man1/node*}
@@ -172,7 +174,7 @@ which node
 node --version
 ```
 
-`which node` should print `/usr/bin/node`, and `node --version` should be `v24.22.1` or newer.
+`which node` should print `/usr/bin/node`, and `node --version` should be `v24.22.3` or a newer 24.x version.
 
 ### Step 3: Yarn, PM2 and Build Tools
 
@@ -195,7 +197,7 @@ pm2 set pm2-logrotate:compress true
 pm2 set pm2-logrotate:retain 7
 ```
 
-The old install script installed `ntp`. The new one uses `systemd-timesyncd`, which comes with Ubuntu. Switch over, so only one service manages the clock:
+The old install script installed `ntp`. The new one turns on time sync with `timedatectl`, which uses `systemd-timesyncd` from Ubuntu. Switch over, so only one service manages the clock:
 
 ```bash
 sudo apt-get purge -y ntp ntpsec
@@ -347,12 +349,12 @@ pm2 save --force
 Check the logs and an explorer to confirm that your delegate forges its blocks. Now upgrade your main forger with the steps in [Upgrading in Place](#upgrading-in-place). When it's synced, switch back in the same way: stop the forger on the backup server first, then start it on the main forger.
 
 <x-alert type="info">
-The PM2 process name depends on your network and token. Use `pm2 list` to see the names on your server.
+The PM2 process names depend on your token. With the default token they are `ark-relay`, `ark-forger` and `ark-core` on every network. Use `pm2 list` to see the names on your server.
 </x-alert>
 
 ## Moving to a New Server
 
-1. Set up a new server with Ubuntu 24.04 or 26.04 and install Core with the [install script](/docs/core/installation/script). Choose the same network as your current node and configure the database. Check that `ark version` shows `3.14.0`.
+1. Set up a new server with Ubuntu 24.04 or 26.04 and install Core with the [install script](/docs/core/installation/script). Choose the same network as your current node and configure the database. Check that `ark version` shows `3.14.0` on mainnet, or `3.14.0-rc.1` on devnet.
 2. [Secure the new server](/docs/core/security/intro).
 3. Get the database onto the new server. Either let it sync from 0, or create a backup on your current 3.13.0 node and copy it over, as described in [Sharing a Database Between Servers](/docs/core/deployment/snapshots#sharing-a-database-between-servers).
 
@@ -369,7 +371,7 @@ Check where the `ark` command comes from with `which -a ark`. If there's more th
 
 ### Building Native Modules Fails
 
-Check that `node --version` is 24.22.1 or newer and that the build tools from [Step 3](#step-3-yarn-pm2-and-build-tools) are installed, then run `yarn global add @arkecosystem/core@latest-node24` (or `@arkecosystem/core@rc` on devnet) again.
+Check that `node --version` is 24.22.3 or a newer 24.x version and that the build tools from [Step 3](#step-3-yarn-pm2-and-build-tools) are installed, then run `yarn global add @arkecosystem/core@latest-node24` (or `@arkecosystem/core@rc` on devnet) again.
 
 ### `permission denied for schema public`
 

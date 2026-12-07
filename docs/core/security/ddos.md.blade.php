@@ -76,7 +76,7 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $http_cf_connecting_ip;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_redirect off;
     }
@@ -87,6 +87,17 @@ Press `CTRL+X` to exit the file, `Y` to save the file, and `ENTER` to write to t
 
 <x-alert type="info">
 TLS 1.0 and 1.1 are deprecated and rejected by modern browsers and by Cloudflare's recommended settings, so only TLS 1.2 and 1.3 are enabled. Leaving `ssl_ciphers` unset uses the secure defaults of OpenSSL on Ubuntu.
+</x-alert>
+
+Core only reads the client address from `X-Forwarded-For` when you tell it that it runs behind a proxy. Without this, every request seems to come from `127.0.0.1`, and all visitors share one rate limit of 100 requests per minute:
+
+```bash
+ark env:set --key=CORE_API_TRUST_PROXY --value=true
+ark relay:restart
+```
+
+<x-alert type="warning">
+Core uses the first address in `X-Forwarded-For`, which a client can set to anything. The config above therefore sets the header to the `CF-Connecting-IP` that Cloudflare sends, instead of appending to what the client sent.
 </x-alert>
 
 ### **Enable the Site and Start Nginx**

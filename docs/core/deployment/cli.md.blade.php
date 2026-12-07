@@ -96,14 +96,6 @@ ark relay:restart
 If your `relay` process isn't running, then an error should be displayed when running the `ark relay:restart` command.
 </x-alert>
 
-With 3.0, you can now share your relay process via [ngrok](https://ngrok.com/). You can do this with the following command:
-
-```shell
-ark relay:share
-```
-
-- Check that you can successfully resolve to an API endpoint with the ngrok URL provided.
-
 You can stop your `relay` process with the following command.
 
 ```shell

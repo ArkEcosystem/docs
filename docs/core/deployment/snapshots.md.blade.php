@@ -276,6 +276,8 @@ psql -d ark_mainnet -v ON_ERROR_STOP=1 -f ~/ark-checks.sql
 psql -d ark_mainnet -c 'ANALYZE'
 ```
 
+`ANALYZE` prints warnings such as `permission denied to analyze "pg_authid", skipping it`. These are expected, as the Core user can't analyze PostgreSQL's own system tables, and can be ignored.
+
 The checks are added as `NOT VALID`: they apply to every new block from now on, but the rows from the dump are not checked again. This is why you should only restore a dump from a source you trust.
 
 Finally, start the relay (and the forger, if applicable) again. It syncs the remaining blocks from the network:
@@ -310,9 +312,8 @@ The source connects to the target over SSH to send the backup, so it needs a key
 <x-alert type="warning">
 Only set this up between servers you control. To share a backup with someone else, don't give them SSH access to your server, but let them download it instead, as described in [Share a Backup with Someone Else](#share-a-backup-with-someone-else).
 </x-alert>
- If the target only allows key logins, for example after [securing it](/docs/core/security/intro), `ssh-copy-id` won't work, so add the key from your own SSH session instead.
 
-On the source, create a key and print it:
+If the target only allows key logins, for example after [securing it](/docs/core/security/intro), `ssh-copy-id` won't work, so add the key from your own SSH session instead. On the source, create a key and print it:
 
 ```bash
 ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519

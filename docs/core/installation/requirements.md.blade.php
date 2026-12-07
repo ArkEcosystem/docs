@@ -22,11 +22,11 @@ Only Ubuntu **LTS** releases are supported. Ubuntu 20.04 and older are **no long
 
 We recommend Ubuntu 24.04 or 26.04 for new servers. Ubuntu 22.04 is still supported, but its standard support ends in May 2027.
 
-Other Debian-based distributions may work with the [install script](/docs/core/installation/script) on a best-effort basis, but they are not tested or officially supported. RedHat-based distributions are no longer supported by the install script.
+The [install script](/docs/core/installation/script) runs on Debian and Ubuntu only. It stops on other distributions, including Debian- and Ubuntu-based ones with their own ID, and on RedHat-based distributions.
 
 | Software       | Version | Installed by                                          |
 | :------------: | :-----: | :---------------------------------------------------: |
-| **Node.js**    | 24.22.1 or newer | [install script](/docs/core/installation/script)      |
+| **Node.js**    | 24, version 24.22.3 or newer | [install script](/docs/core/installation/script)      |
 | **PostgreSQL** | 18.x    | [install script](/docs/core/installation/script)      |
 | **PM2**        | 7.x     | [install script](/docs/core/installation/script)      |
 

@@ -13,7 +13,7 @@ If you don't have access to a Linux box you can quickly setup one on [DigitalOce
 </x-alert>
 
 <x-alert type="info">
-The install script targets **Ubuntu 24.04 LTS** and **Ubuntu 26.04 LTS**. Ubuntu 22.04 LTS works as well, but its standard support ends in May 2027. Other Debian-based distributions may work on a best-effort basis. See the [Server Requirements](/docs/core/installation/requirements) for details.
+The install script targets **Ubuntu 24.04 LTS** and **Ubuntu 26.04 LTS**. Ubuntu 22.04 LTS works as well, but its standard support ends in May 2027. The script runs on Debian and Ubuntu only, and stops on other distributions, including those based on them. See the [Server Requirements](/docs/core/installation/requirements) for details.
 
 Upgrading an existing Core 3.13.0 node? Follow the [upgrade guide](/docs/core/releases/upgrade/node-24) instead.
 </x-alert>
@@ -30,6 +30,9 @@ sudo usermod -a -G sudo ark
 sudo su - ark
 
 bash <(curl -fsSL https://raw.githubusercontent.com/ArkEcosystem/core/master/install.sh)
+source ~/.bashrc
+
+pm2 install pm2-logrotate
 
 ark relay:start
 
@@ -37,7 +40,7 @@ pm2 logs
 ```
 
 <x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. Proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+The script asks whether to install **MainNET** or **DevNET**. Choosing DevNET installs the `rc` release and its configuration, so no further steps are needed.
 </x-alert>
 
 ## Step-by-Step Installation via the Script
@@ -133,48 +136,66 @@ You will be asked to input your user password to grant sudo privileges:
 [sudo] password for ark: <input your password for user you created>
 ```
 
+The script first checks that it runs in an interactive terminal on Debian or Ubuntu, and that no ARK Core is installed yet. It is meant for a clean server: if it finds an existing `ark` command or Core package, it stops without changing anything.
+
+### Step 5: Select the Core network
+
+Before it installs anything, the script asks which network you want to run:
+
+```bash
+Select the network:
+  1) MainNET
+  2) DevNET
+Choose MainNET or DevNET:
+```
+
+Type `1` or `mainnet` for the public network, or `2` or `devnet` for the development network, and press `enter`. Your answer decides which Core release is installed:
+
+| Network | Package |
+| :------ | :------ |
+| **MainNET** | `@arkecosystem/core@latest-node24` |
+| **DevNET** | `@arkecosystem/core@rc`, the release candidate. The devnet configuration is published automatically |
+
 <x-alert type="warning">
 The install process might take a while, don’t interrupt it, wait for it to finish.
 </x-alert>
 
-The script runs without any further questions until Core itself is installed. Along the way it sets up the following:
+After your choice the script runs without further questions until Core is installed. Along the way it sets up the following:
 
 | Component | Details |
 | :-------- | :------ |
-| **Locale** | Generates `en_US.UTF-8` and sets it for the current shell and in `~/.bashrc` |
-| **NTP** | Installs and enables `systemd-timesyncd`, which keeps the server clock in sync. An accurate clock is required for forging in the correct slot |
-| **Node.js 24** | Installed from the NodeSource repository, pinned so it takes priority over the Ubuntu `nodejs` package |
+| **Previous Node.js** | Removes `~/.nvm`, the Ubuntu `nodejs` and `npm` packages and Node.js files under `/usr/local`, so they can't shadow the new version |
+| **Node.js 24** | Installed from the NodeSource repository. The script checks afterwards that `node` reports version 24 |
 | **Yarn** | Installed from the Yarn apt repository |
-| **PM2 7** | Installed globally with Yarn, including `pm2-logrotate` (500MB per file, compressed, 7 files kept) |
 | **PostgreSQL 18** | Installed from the official PostgreSQL apt repository |
-| **Build tools** | `build-essential`, `python3`, `libpq-dev`, `jq`, `libjemalloc-dev` and other packages needed to compile native modules |
-| **System updates** | Runs a full `apt-get upgrade` and `dist-upgrade` |
-| **ARK Core** | Installed globally with Yarn as `@arkecosystem/core`. The script adds `$(yarn global bin)` to your `PATH` in `~/.bashrc` |
+| **Build tools** | `build-essential`, `python-is-python3`, `libpq-dev`, `jq`, `libjemalloc-dev` and other packages needed to compile native modules |
+| **Locale** | Generates `en_US.UTF-8` if it is missing and sets it system-wide with `update-locale` |
+| **Time sync** | Turns on NTP with `timedatectl set-ntp true`, which keeps the server clock in sync. An accurate clock is required for forging in the correct slot |
+| **PM2 7** | Installed globally with npm. See [Step 7](#step-7-set-up-log-rotation) for log rotation |
+| **ARK Core** | Installed globally with Yarn. The script adds `$(yarn global bin)` to your `PATH` in `~/.bashrc` |
 
-### Step 5: Select the Core network
+#### MainNET: Confirm the Network Again
 
-Once the installation of dependencies and ARK Core is finished you will need to select which network you wish to operate on. This can be achieved by pressing the `up` or `down` arrow keys and confirming your selection by pressing `enter`.
-
-`Mainnet` is the public network, `Devnet` is the development network for testing, and `Testnet` is network used for private testing.
+On MainNET, Core then asks for the network a second time. Select `mainnet` with the `up` or `down` arrow keys and press `enter`:
 
 ```bash
 ? What network do you want to operate on? › - Use arrow-keys. Return to submit.
-❯   devnet
-    mainnet
+    devnet
+❯   mainnet
     testnet
 ```
 
-<x-alert type="info">
-Installing **Devnet** via `install.sh` requires additional steps to ensure the latest `@rc` version is used. After the following steps are completed, proceed to the '[Additional Devnet Steps](#additional-devnet-steps)' section for further instructions.
+<x-alert type="warning">
+Always pick `mainnet` here. Picking another network would combine the mainnet release with that network's configuration.
 </x-alert>
 
-After you have made your selection, you will need to confirm by pressing `y` and confirm again with `enter`
+Then confirm by pressing `y` and `enter`:
 
 ```bash
 ? Can you confirm? › (y/N)
 ```
 
-At this point, ARK Core has been successfully installed with its configuration options properly published.
+On DevNET this prompt doesn't appear.
 
 <x-alert type="info">
 **Tinkering with 'Devnet'?** Create an Address using the [ARK Desktop Wallet](https://ark.io/download#desktop-wallet), then head over to the [ACF's](https://arkcommunity.fund) [Community Discord](https://discord.gg/arkecosystem) and visit the **`#community_bots`** channel. (_Use the **`!faucet`** command to receive DARK tokens_)
@@ -182,52 +203,59 @@ At this point, ARK Core has been successfully installed with its configuration o
 
 ### Step 6: Configuring the Core Database
 
-The last step of the required ARK Core configuration is to setup the database parameters.
-
-You will be presented with a prompt:
+The last question sets up the database:
 
 ```bash
-Would you like to configure the database? [y/N]:
+Would you like to configure a PostgreSQL user and database now? [y/N]:
 ```
 
-Press `y` and confirm with `enter`.
-
----
-
-Input the database credentials of your choosing.
+Press `y` and confirm with `enter`, then input the database credentials of your choosing. The password is not shown while you type it.
 
 <x-alert type="warning">
-Replace `<network_name>` with the appropriate custom or pre-defined network name (e.g. '**ark_mainnet**', '**ark_devnet**', '**ark_testnet**').
+Replace `<network_name>` with the appropriate network name (e.g. '**ark_mainnet**' or '**ark_devnet**').
 </x-alert>
 
 ```bash
-Enter the database username: ark
-Enter the database password: <a strong password>
-Enter the database name: <network_name> # your chosen network name
+Database username: ark
+Database password:
+Database name: <network_name>
 ```
 
-This will create a PostgreSQL role and database to be used for storing blockchain data, and store the credentials in Core's `.env` file (`CORE_DB_USERNAME`, `CORE_DB_PASSWORD` and `CORE_DB_DATABASE`).
+The script prints the username and database name, and asks you to confirm them:
+
+```bash
+Create/update these database settings? [y/N]:
+```
+
+Press `y` and `enter`. This creates a PostgreSQL role with the `CREATEDB` privilege and a database owned by it, and stores the credentials in Core's `.env` file (`CORE_DB_USERNAME`, `CORE_DB_PASSWORD` and `CORE_DB_DATABASE`).
 
 <x-alert type="info">
-The credentials are printed so you can confirm them before they are applied. If the user or database already exists you are asked whether to recreate it or keep it. An existing database is handed to the Core user, so Core can create its tables on PostgreSQL 15 and newer.
+If the role already exists, it gets the new password and the `CREATEDB` privilege. If the database already exists, it is kept and handed to the Core user, so Core can create its tables on PostgreSQL 15 and newer.
 </x-alert>
 
-Once the script is done it reloads your shell, so the `ark` command and the locale settings are available right away.
+If you skipped this step, configure the database later with `ark config:database`.
 
-## Additional Devnet Steps
-
-When installing **Devnet** via the `install.sh` script, you'll also need to enter the following commands into your terminal to ensure the latest `@rc` version is used:
+When the script is done, it prints:
 
 ```bash
-ark config:cli --channel=rc
-rm -rf ~/.config/ark-core/ && ark config:publish --network=devnet --reset
+Open a new shell (or run: source ~/.bashrc) to load PATH and locale changes.
 ```
 
-If custom data were entered during the installation process, you also might need to update your database settings in the `.env` file.
-This can be done using the following command:
+The `ark` command is not available until you do. Load the changes in your current shell:
 
 ```bash
-ark config:database
+source ~/.bashrc
+```
+
+### Step 7: Set Up Log Rotation
+
+The script installs `pm2-logrotate` with `sudo`, which sets it up for the `root` user instead of the PM2 that runs Core. Install it again as your Core user, so Core's logs don't grow without limit:
+
+```bash
+pm2 install pm2-logrotate
+pm2 set pm2-logrotate:max_size 500M
+pm2 set pm2-logrotate:compress true
+pm2 set pm2-logrotate:retain 7
 ```
 
 ## Success
