@@ -185,7 +185,7 @@ This will create a PostgreSQL role and database to be used for storing blockchai
 ## Step 10: Starting ARK Relay process
 
 <x-alert type="info">
-Choosing DevNET in the install script installs the `rc` release and its configuration, so no further steps are needed for devnet.
+Choosing devnet in the install script installs the `rc` release and its configuration, so no further steps are needed for devnet.
 </x-alert>
 
 If you haven't opened a new shell since the install script finished, load the `ark` command first:
