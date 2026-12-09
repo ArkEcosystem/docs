@@ -40,7 +40,7 @@ pm2 logs
 ```
 
 <x-alert type="info">
-The script asks whether to install **MainNET** or **DevNET**. Choosing DevNET installs the `rc` release and its configuration, so no further steps are needed.
+The script asks whether to install **mainnet** or **devnet**. Choosing devnet installs the `rc` release and its configuration, so no further steps are needed.
 </x-alert>
 
 ## Step-by-Step Installation via the Script
@@ -144,17 +144,17 @@ Before it installs anything, the script asks which network you want to run:
 
 ```bash
 Select the network:
-  1) MainNET
-  2) DevNET
-Choose MainNET or DevNET:
+  1) mainnet
+  2) devnet
+Choose mainnet or devnet:
 ```
 
 Type `1` or `mainnet` for the public network, or `2` or `devnet` for the development network, and press `enter`. Your answer decides which Core release is installed:
 
 | Network | Package |
 | :------ | :------ |
-| **MainNET** | `@arkecosystem/core@latest-node24` |
-| **DevNET** | `@arkecosystem/core@rc`, the release candidate. The devnet configuration is published automatically |
+| **mainnet** | `@arkecosystem/core@latest-node24` |
+| **devnet** | `@arkecosystem/core@rc`, the release candidate. The devnet configuration is published automatically |
 
 <x-alert type="warning">
 The install process might take a while, don’t interrupt it, wait for it to finish.
@@ -174,9 +174,9 @@ After your choice the script runs without further questions until Core is instal
 | **PM2 7** | Installed globally with npm. See [Step 7](#step-7-set-up-log-rotation) for log rotation |
 | **ARK Core** | Installed globally with Yarn. The script adds `$(yarn global bin)` to your `PATH` in `~/.bashrc` |
 
-#### MainNET: Confirm the Network Again
+#### Mainnet: Confirm the Network Again
 
-On MainNET, Core then asks for the network a second time. Select `mainnet` with the `up` or `down` arrow keys and press `enter`:
+On mainnet, Core then asks for the network a second time. Select `mainnet` with the `up` or `down` arrow keys and press `enter`:
 
 ```bash
 ? What network do you want to operate on? › - Use arrow-keys. Return to submit.
@@ -195,7 +195,7 @@ Then confirm by pressing `y` and `enter`:
 ? Can you confirm? › (y/N)
 ```
 
-On DevNET this prompt doesn't appear.
+On devnet this prompt doesn't appear.
 
 <x-alert type="info">
 **Tinkering with 'Devnet'?** Create an Address using the [ARK Desktop Wallet](https://ark.io/download#desktop-wallet), then head over to the [ACF's](https://arkcommunity.fund) [Community Discord](https://discord.gg/arkecosystem) and visit the **`#community_bots`** channel. (_Use the **`!faucet`** command to receive DARK tokens_)
