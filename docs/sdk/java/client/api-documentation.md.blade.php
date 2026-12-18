@@ -4,6 +4,214 @@ title: API Documentation
 
 # API Documentation
 
+All requests return the decoded JSON response as a `Map<String, Object>` and throw an `IOException` when the request fails. Nested objects in a response are maps as well, and nested arrays are lists.
+
+## Query Parameters
+
+Resources that implement `SupportsParams` accept query parameters through `param()`. Parameters only apply to the **next** request on that resource and are cleared afterwards, whether or not that request uses them.
+
+```java
+Map<String, Object> wallets = connection.api().wallets
+        .param("page", 2)
+        .param("limit", 100)
+        .all();
+```
+
+Nested values are sent in dot notation: a map value `{"from": 1}` for `amount` is sent as `amount.from=1`, and lists are sent with their index, such as `ids.0`. Parameters with a `null` value are not sent.
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.client.Connection;
+<!-- markdownlint-enable MD026 -->
+
+### `Connection()`
+
+```java
+public Connection(Map<String, Object> config)
+```
+
+Create a new connection to a node.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| Map | config | Yes | Configuration, the `host` key holds the API url of the node, such as `https://my.node.ip:4003/api/` |
+
+### `api()`
+
+```java
+public Api api()
+```
+
+Get the API resources of the connection.
+
+#### Return Value
+
+`Api`
+
+### `client()`
+
+```java
+public Client client()
+```
+
+Get the HTTP client of the connection.
+
+#### Return Value
+
+`Client`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.client.ConnectionManager;
+<!-- markdownlint-enable MD026 -->
+
+### `ConnectionManager()`
+
+```java
+public ConnectionManager()
+```
+
+Create a new connection manager. The default connection is named `main`.
+
+### `getDefaultConnection()`
+
+```java
+public String getDefaultConnection()
+```
+
+Get the name of the default connection.
+
+#### Return Value
+
+`String`
+
+### `setDefaultConnection()`
+
+```java
+public void setDefaultConnection(String name)
+```
+
+Set the name of the default connection.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | name | Yes | Name of the connection |
+
+#### Return Value
+
+`void`
+
+### `getConnections()`
+
+```java
+public Map<String, Connection> getConnections()
+```
+
+Get all connections, keyed by name.
+
+#### Return Value
+
+`Map<String, Connection>`
+
+### `connect()` (map, string)
+
+```java
+public Connection connect(Map<String, Object> config, String name)
+```
+
+Create a named connection. Throws an `IllegalArgumentException` if a connection with that name already exists.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| Map | config | Yes | Configuration, see `Connection()` |
+| String | name | Yes | Name of the connection |
+
+#### Return Value
+
+`Connection`
+
+### `connect()` map
+
+```java
+public Connection connect(Map<String, Object> config)
+```
+
+Create the connection named `main`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| Map | config | Yes | Configuration, see `Connection()` |
+
+#### Return Value
+
+`Connection`
+
+### `disconnect()` string
+
+```java
+public void disconnect(String name)
+```
+
+Remove a connection. Removes the default connection when the name is `null` or empty.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | name | Yes | Name of the connection |
+
+#### Return Value
+
+`void`
+
+### `disconnect()`
+
+```java
+public void disconnect()
+```
+
+Remove the default connection.
+
+#### Return Value
+
+`void`
+
+### `connection()` string
+
+```java
+public Connection connection(String name)
+```
+
+Get a connection. Returns the default connection when the name is `null` or empty. Throws an `IllegalArgumentException` if the connection is not configured.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | name | Yes | Name of the connection |
+
+#### Return Value
+
+`Connection`
+
+### `connection()`
+
+```java
+public Connection connection()
+```
+
+Get the default connection.
+
+#### Return Value
+
+`Connection`
+
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.http.Client;
 <!-- markdownlint-enable MD026 -->
@@ -11,22 +219,21 @@ title: API Documentation
 ### `Client()`
 
 ```java
-public Client(String host, String version)
+public Client(String host)
 ```
 
-Create a new Client class instance.
+Create a new HTTP client.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | host | Yes | Node url |
-| String | version | Yes | Version to use |
+| String | host | Yes | API url of the node |
 
-### `get()` (string, map<string, object>)
+### `get()` (string, map)
 
 ```java
-public LinkedTreeMap<String, Object> get(String url, Map<String, Object> params)
+public Map<String, Object> get(String url, Map<String, Object> params) throws IOException
 ```
 
 Send a GET request with query parameters.
@@ -36,16 +243,16 @@ Send a GET request with query parameters.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | String | url | Yes | Endpoint |
-| Map | params | No | Query parameters |
+| Map | params | Yes | Query parameters, see [Query Parameters](#query-parameters) |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
-### `get()`
+### `get()` string
 
 ```java
-public LinkedTreeMap<String, Object> get(String url)
+public Map<String, Object> get(String url) throws IOException
 ```
 
 Send a GET request without query parameters.
@@ -58,26 +265,26 @@ Send a GET request without query parameters.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `post()`
 
 ```java
-public LinkedTreeMap<String, Object> post(String url, Map payload)
+public Map<String, Object> post(String url, Map<String, Object> payload) throws IOException
 ```
 
-Send a POST request with JSON-encoded parameters.
+Send a POST request with a JSON-encoded body.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | String | url | Yes | Endpoint |
-| Map | payload | Yes | Transaction(s) to post |
+| Map | payload | Yes | Request body |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `getClient()`
 
@@ -85,7 +292,7 @@ Send a POST request with JSON-encoded parameters.
 public OkHttpClient getClient()
 ```
 
-Get Client instance.
+Get the underlying OkHttp client.
 
 #### Return Value
 
@@ -97,1111 +304,872 @@ Get Client instance.
 public void setClient(OkHttpClient client)
 ```
 
-Set client instance.
+Replace the underlying OkHttp client, for example to configure timeouts or interceptors.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| OkHttpClient | client | Yes | Client |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.Connection;
-<!-- markdownlint-enable MD026 -->
-
-### `Connection()`
-
-```java
-public Connection(Map<String, Object> config)
-```
-
-Connection class constructor.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | config | Yes | Configuration |
-
-### `api()`
-
-```java
-public T api()
-```
-
-Instantiate new Api.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | config | Yes | Configuration |
-
-#### Return Value
-
-`T`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.ConnectionManager;
-<!-- markdownlint-enable MD026 -->
-
-### `ConnectionManager()`
-
-```java
-public ConnectionManager()
-```
-
-ConnectionManager class constructor.
-
-### `getDefaultConnection()`
-
-```java
-public String getDefaultConnection()
-```
-
-Get the default connection name.
-
-#### Return Value
-
-`String`
-
-### `setDefaultConnection()`
-
-```java
-public void setDefaultConnection(String name)
-```
-
-Set the default connection.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | name | Yes | Connection name |
+| OkHttpClient | client | Yes | OkHttp 5 client |
 
 #### Return Value
 
 `void`
 
-### `getConnections()`
-
-```java
-public Map<String, Connection<? extends AbstractAPI>> getConnections()
-```
-
-Get a map of connections.
-
-#### Return Value
-
-`Map<String, Connection<? extends AbstractAPI>>`
-
-### `connect()` (map, string)
-
-```java
-public <T extends AbstractAPI> Connection<T> connect(Map config, String name)
-```
-
-Connect to the given connection.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | config | Yes | Configuration |
-| String | name | Yes | Connection name |
-
-#### Return Value
-
-`<T extends AbstractAPI>`
-
-### `connect()` map
-
-```java
-public <T extends AbstractAPI> Connection<T> connect(Map config)
-```
-
-Connect to the given connection.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | config | Yes | Configuration |
-
-#### Return Value
-
-`<T extends AbstractAPI>`
-
-### `disconnect()` string
-
-```java
-public void disconnect(String name)
-```
-
-Disconnect from given connection.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | name | Yes | Connection name |
-
-#### Return Value
-
-`void`
-
-### `disconnect()`
-
-```java
-public void disconnect()
-```
-
-Disconnect from given connection.
-
-### `connection()` string
-
-```java
-public <T extends AbstractAPI> Connection<T> connection(String name)
-```
-
-Get a connection instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | name | Yes | Connection name |
-
-#### Return Value
-
-`<T extends AbstractAPI>`
-
-### `connection()`
-
-```java
-public Connection connection()
-```
-
-Get a connection instance.
-
-#### Return Value
-
-`Connection`
-
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.api.AbstractAPI;
+## org.arkecosystem.client.api.Api;
 <!-- markdownlint-enable MD026 -->
 
-### `AbstractAPI()`
+Holds the API resources of a connection as public fields.
 
-```java
-public AbstractAPI(Client client) {
-```
-
-Create a new API class instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| Type | Name |
+| :--- | :--- |
+| Blockchain | blockchain |
+| Blocks | blocks |
+| Delegates | delegates |
+| Entities | entities |
+| Locks | locks |
+| Node | node |
+| Peers | peers |
+| Rounds | rounds |
+| Transactions | transactions |
+| Votes | votes |
+| Wallets | wallets |
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Blockchain;
 <!-- markdownlint-enable MD026 -->
 
-### `Blockchain`()
+### `all()`
 
 ```java
-public Blockchain(Client client)
+public Map<String, Object> all() throws IOException
 ```
 
-Blockchain class constructor.
+Get the latest block and supply of the blockchain.
 
-#### Parameters
+#### Return Value
 
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Blocks;
 <!-- markdownlint-enable MD026 -->
 
-### `Blocks()`
+### `param()`
 
 ```java
-public Blocks(Client client)
+public Blocks param(String name, Object value)
 ```
 
-Blocks class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Blocks`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all blocks.
+List all blocks. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+### `first()`
+
+```java
+public Map<String, Object> first() throws IOException
+```
+
+Get the first block.
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `last()`
+
+```java
+public Map<String, Object> last() throws IOException
+```
+
+Get the last block.
+
+#### Return Value
+
+`Map<String, Object>`
 
 ### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> show(String id)
+public Map<String, Object> show(String id) throws IOException
 ```
 
-Get a block by the given id.
+Get a block.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Block ID |
+| String | id | Yes | ID or height of the block |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `transactions()`
 
 ```java
-public LinkedTreeMap<String, Object> transactions(String id)
+public Map<String, Object> transactions(String id) throws IOException
 ```
 
-Get all transactions by the given block.
+List the transactions of a block. Uses the parameters set with `param()`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Block ID |
+| String | id | Yes | ID or height of the block |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
-
-### `search()`
-
-```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
-```
-
-Filter all blocks by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.api.Bridgechains;
-<!-- markdownlint-enable MD026 -->
-
-### `Bridgechains()`
-
-```java
-public Bridgechains(Client client)
-```
-
-Bridgechains class constructor.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
-
-### all()
-
-```java
-public LinkedTreeMap<String, Object> all()
-```
-
-Get all bridgechains.
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `show()`
-
-```java
-public LinkedTreeMap<String, Object> show(String id)
-```
-
-Get a bridgechain by genesis hash.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Bridgechain identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### search()
-
-```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
-```
-
-Filter all bridgechains by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.api.Businesses
-<!-- markdownlint-enable MD026 -->
-
-### `Business()`
-
-```java
-public Businesses(Client client)
-```
-
-Businesses class constructor.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
-
-### `all()`
-
-```java
-public LinkedTreeMap<String, Object> all()
-```
-
-Get all business wallets.
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `show()`
-
-```java
-public LinkedTreeMap<String, Object> show(String id)
-```
-
-Get a business by wallet address.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Business identifier |
-
-### `showBridgechains()`
-
-```java
-public LinkedTreeMap<String, Object> showBridgechains(String id)
-```
-
-Get all bridgechains of a wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Business identifier |
-
-### `search()`
-
-```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
-```
-
-Filter all businesses by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Delegates;
 <!-- markdownlint-enable MD026 -->
 
-### `Delegates()`
+### `param()`
 
 ```java
-public Delegates(Client client)
+public Delegates param(String name, Object value)
 ```
 
-Delegates class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Delegates`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all accounts.
+List all delegates. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> show(String id)
+public Map<String, Object> show(String id) throws IOException
 ```
 
-Get a delegate by the given id.
+Get a delegate.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Delegate identifier |
+| String | id | Yes | Username, address or public key of the delegate |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `blocks()`
 
 ```java
-public LinkedTreeMap<String, Object> blocks(String id)
+public Map<String, Object> blocks(String id) throws IOException
 ```
 
-Get all blocks for the given delegate.
+List the blocks forged by a delegate. Uses the parameters set with `param()`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Delegate identifier |
+| String | id | Yes | Username, address or public key of the delegate |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `voters()`
 
 ```java
-public LinkedTreeMap<String, Object> voters(String id)
+public Map<String, Object> voters(String id) throws IOException
 ```
 
-Get all voters for the given delegate.
+List the voters of a delegate. Uses the parameters set with `param()`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Delegate identifier |
+| String | id | Yes | Username, address or public key of the delegate |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.client.api.Entities;
+<!-- markdownlint-enable MD026 -->
+
+### `param()`
+
+```java
+public Entities param(String name, Object value)
+```
+
+Set a query parameter for the next request.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Entities`
+
+### `all()`
+
+```java
+public Map<String, Object> all() throws IOException
+```
+
+List all entities. Uses the parameters set with `param()`.
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `show()`
+
+```java
+public Map<String, Object> show(String id) throws IOException
+```
+
+Get an entity.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | ID of the entity |
+
+#### Return Value
+
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Locks;
 <!-- markdownlint-enable MD026 -->
 
-### `Locks()`
+### `param()`
 
 ```java
-public Locks(Client client)
+public Locks param(String name, Object value)
 ```
 
-Locks class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Locks`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all locks.
+List all locks. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
-### show()
+### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> show(String id)
+public Map<String, Object> show(String id) throws IOException
 ```
 
-Return all locks by a given wallet address.
+Get a lock.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet address |
+| String | id | Yes | ID of the lock |
 
-### `search()`
+#### Return Value
 
-```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
-```
-
-Filter all locks by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
+`Map<String, Object>`
 
 ### `searchUnlocked()`
 
 ```java
-public LinkedTreeMap<String, Object> searchUnlocked(Map<String, Object> parameters)
+public Map<String, Object> searchUnlocked() throws IOException
 ```
 
-Filter all unlocked locks by the given parameters.
+Search unlocked locks. The parameters set with `param()` are sent as the request body.
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `searchUnlocked()` map
+
+```java
+public Map<String, Object> searchUnlocked(Map<String, Object> parameters) throws IOException
+```
+
+Search unlocked locks with the given request body.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
+| Map | parameters | Yes | Search criteria, such as `ids` |
+
+#### Return Value
+
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Node;
 <!-- markdownlint-enable MD026 -->
 
-### `Node()`
-
-```java
-public Node(Client client)
-```
-
-Node class constructor.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
-
 ### `configuration()`
 
 ```java
-public LinkedTreeMap<String, Object> configuration()
+public Map<String, Object> configuration() throws IOException
 ```
 
-Get the node configuration.
+Get the configuration of the node.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+### `crypto()`
+
+```java
+public Map<String, Object> crypto() throws IOException
+```
+
+Get the crypto configuration of the node.
+
+#### Return Value
+
+`Map<String, Object>`
 
 ### `status()`
 
 ```java
-public LinkedTreeMap<String, Object> status()
+public Map<String, Object> status() throws IOException
 ```
 
-Get the node status.
+Get the status of the node.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `syncing()`
 
 ```java
-public LinkedTreeMap<String, Object> syncing()
+public Map<String, Object> syncing() throws IOException
 ```
 
-Get the node syncing status.
+Get the syncing status of the node.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+### `fees()` int
+
+```java
+public Map<String, Object> fees(int days) throws IOException
+```
+
+Get the fee statistics of the node over the given number of days.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| int | days | Yes | Number of days |
+
+#### Return Value
+
+`Map<String, Object>`
 
 ### `fees()`
 
 ```java
-public LinkedTreeMap<String, Object> fees(Integer... days)
+public Map<String, Object> fees() throws IOException
 ```
 
-Get fees by days.
+Get the fee statistics of the node over the default period.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
-
-### `debug()`
-
-```java
-public LinkedTreeMap<String, Object> debug()
-```
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.client.api.peers;
+## org.arkecosystem.client.api.Peers;
 <!-- markdownlint-enable MD026 -->
 
-### `Peers()`
+### `param()`
 
 ```java
-public Peers(Client client)
+public Peers param(String name, Object value)
 ```
 
-Peers class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Peers`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all peers.
+List all peers. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`public LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> show(String ip)
+public Map<String, Object> show(String ip) throws IOException
 ```
 
-Get a peer by the given IP address.
+Get a peer.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | ip | Yes | IP address |
+| String | ip | Yes | IP address of the peer |
 
 #### Return Value
 
-`public LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Rounds;
 <!-- markdownlint-enable MD026 -->
 
-### `Rounds()`
-
-```java
-public Rounds(Client client)
-```
-
-Rounds class constructor.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
-
 ### `delegates()`
 
 ```java
-public LinkedTreeMap<String, Object> delegates(int id)
+public Map<String, Object> delegates(int id) throws IOException
 ```
 
-Returns delegates by given round.
+List the delegates of a round.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Round identifier |
+| int | id | Yes | Number of the round |
+
+#### Return Value
+
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Transactions;
 <!-- markdownlint-enable MD026 -->
 
-### `Transactions()`
+### `param()`
 
 ```java
-public Transactions(Client client)
+public Transactions param(String name, Object value)
 ```
 
-Transactions class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
-
-### `create()`
-
-```java
-public LinkedTreeMap<String, Object> create(List<HashMap> transactions)
-```
-
-Create a new transaction.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| List | transactions | Yes | Transaction(s) to broadcast |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
-
-### `show()`
-
-```java
-public LinkedTreeMap<String, Object> show(String id)
-```
-
-Get a transaction by the given id.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Transaction ID |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
+`Transactions`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all transactions.
+List all transactions. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+### `create()`
+
+```java
+public Map<String, Object> create(List<Map<String, ?>> transactions) throws IOException
+```
+
+Broadcast signed transactions to the node.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| List | transactions | Yes | Transactions to broadcast, such as the result of `Transaction.toHashMap()` from the Crypto SDK |
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `show()`
+
+```java
+public Map<String, Object> show(String id) throws IOException
+```
+
+Get a transaction.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | ID of the transaction |
+
+#### Return Value
+
+`Map<String, Object>`
 
 ### `allUnconfirmed()`
 
 ```java
-public LinkedTreeMap<String, Object> allUnconfirmed()
+public Map<String, Object> allUnconfirmed() throws IOException
 ```
 
-Get all unconfirmed transactions.
+List all unconfirmed transactions. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `showUnconfirmed()`
 
 ```java
-public LinkedTreeMap<String, Object> showUnconfirmed(String id)
+public Map<String, Object> showUnconfirmed(String id) throws IOException
 ```
 
-Get an unconfirmed transaction by the given id.
+Get an unconfirmed transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | No | Unconfirmed transaction ID |
+| String | id | Yes | ID of the transaction |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
-
-### `search()`
-
-```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
-```
-
-Filter all transactions by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Query parameters |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `types()`
 
 ```java
-public LinkedTreeMap<String, Object> types()
+public Map<String, Object> types() throws IOException
 ```
 
-Get a list of valid transaction types.
+List the transaction types.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `schemas()`
 
 ```java
-public LinkedTreeMap<String, Object> schemas()
+public Map<String, Object> schemas() throws IOException
 ```
 
-Get a list of transactions schemas.
+List the transaction schemas.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `fees()`
 
 ```java
-public LinkedTreeMap<String, Object> fees()
+public Map<String, Object> fees() throws IOException
 ```
 
-Get a list of transactions fees.
+List the static transaction fees.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Votes;
 <!-- markdownlint-enable MD026 -->
 
-### `Votes()`
+### `param()`
 
 ```java
-public Votes(Client client)
+public Votes param(String name, Object value)
 ```
 
-Votes class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Votes`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all votes.
+List all votes. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> show(String id)
+public Map<String, Object> show(String id) throws IOException
 ```
 
-Get a vote by the given id.
+Get a vote.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | id | Yes | Vote identifier |
+| String | id | Yes | ID of the vote transaction |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.client.api.Wallets;
 <!-- markdownlint-enable MD026 -->
 
-### `Wallets()`
+### `param()`
 
 ```java
-public Wallets(Client client)
+public Wallets param(String name, Object value)
 ```
 
-Wallets class constructor.
+Set a query parameter for the next request.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Client | client | Yes | Client |
+| String | name | Yes | Name of the parameter |
+| Object | value | Yes | Value of the parameter |
+
+#### Return Value
+
+`Wallets`
 
 ### `all()`
 
 ```java
-public LinkedTreeMap<String, Object> all()
+public Map<String, Object> all() throws IOException
 ```
 
-Get all wallets.
+List all wallets. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
-
-### `show()`
-
-```java
-public LinkedTreeMap<String, Object> show(String id)
-```
-
-Get a wallet by the given id.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `transactions()`
-
-```java
-public LinkedTreeMap<String, Object> transactions(String id)
-```
-
-Get all transactions for the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `receivedTransactions()`
-
-```java
-public LinkedTreeMap<String, Object> receivedTransactions(String id)
-```
-
-Get all transactions received by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `sentTransactions()`
-
-```java
-public LinkedTreeMap<String, Object> sentTransactions(String id)
-```
-
-Get all transactions sent by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
-
-### `votes()`
-
-```java
-public LinkedTreeMap<String, Object> votes(String id)
-```
-
-Get all votes by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
 ### `top()`
 
 ```java
-public LinkedTreeMap<String, Object> top()
+public Map<String, Object> top() throws IOException
 ```
 
-Get all wallets sorted by balance in descending order.
+List the wallets with the highest balance. Uses the parameters set with `param()`.
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
 
-### `search()`
+### `show()`
 
 ```java
-public LinkedTreeMap<String, Object> search(Map<String, Object> parameters)
+public Map<String, Object> show(String id) throws IOException
 ```
 
-Filter all wallets by the given parameters.
+Get a wallet.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Map | parameters | Yes | Search query parameters |
+| String | id | Yes | Address, public key or username of the wallet |
 
 #### Return Value
 
-`LinkedTreeMap<String, Object>`
+`Map<String, Object>`
+
+### `transactions()`
+
+```java
+public Map<String, Object> transactions(String id) throws IOException
+```
+
+List all transactions of a wallet. Uses the parameters set with `param()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | Address, public key or username of the wallet |
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `sentTransactions()`
+
+```java
+public Map<String, Object> sentTransactions(String id) throws IOException
+```
+
+List the transactions sent by a wallet. Uses the parameters set with `param()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | Address, public key or username of the wallet |
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `receivedTransactions()`
+
+```java
+public Map<String, Object> receivedTransactions(String id) throws IOException
+```
+
+List the transactions received by a wallet. Uses the parameters set with `param()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | Address, public key or username of the wallet |
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `votes()`
+
+```java
+public Map<String, Object> votes(String id) throws IOException
+```
+
+List the votes of a wallet. Uses the parameters set with `param()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | Address, public key or username of the wallet |
+
+#### Return Value
+
+`Map<String, Object>`
+
+### `locks()`
+
+```java
+public Map<String, Object> locks(String id) throws IOException
+```
+
+List the locks of a wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | id | Yes | Address, public key or username of the wallet |
+
+#### Return Value
+
+`Map<String, Object>`
