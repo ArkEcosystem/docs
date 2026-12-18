@@ -4,18 +4,17 @@ title: Getting Started
 
 ## Python installation
 
-Python can be downloaded [here](https://www.python.org/downloads/).
+The client requires **Python 3.11 or newer**. Python can be downloaded [here](https://www.python.org/downloads/).
 
-For further information on how to install Python on your operating system :
+For further information on how to install Python on your operating system:
 
 [Windows guide](https://docs.python.org/3/using/windows.html)
 
 [Unix guide](https://docs.python.org/3/using/unix.html)
 
-[OSx guide](https://docs.python.org/3/using/mac.html)
+[macOS guide](https://docs.python.org/3/using/mac.html)
 
-On OSx you can also install Python through `HomeBrew`, which would also install pip along, to do so, you need to
-[install HomeBrew](https://brew.sh/) and then run the following command : `brew install python3`
+On macOS you can also install Python through [Homebrew](https://brew.sh/) by running `brew install python`.
 
 ## pip
 
@@ -24,32 +23,18 @@ On OSx you can also install Python through `HomeBrew`, which would also install 
 
 ### Install `pip`
 
-#### On Windows
-
-* Download [get-pip.py](https://bootstrap.pypa.io/get-pip.py)
-* Open your terminal (`powershell`, `cmd`, ...) and navigate to the folder containing `get-pip.py`
-* Run the following command : `python get-pip.py`
-* Pip is now installed
-
-#### On Unix
+The installers from [python.org](https://www.python.org/downloads/) and Homebrew already include pip. On Linux, pip is usually packaged separately from Python:
 
 *Debian / Ubuntu*:
 
 ```bash
-sudo apt install python3-pip
+sudo apt install python3-pip python3-venv
 ```
 
-*CentOS / Rhel*:
+*Fedora / CentOS / RHEL*:
 
 ```bash
-sudo yum install epel-release
-sudo yum install python-pip
-```
-
-*Fedora*:
-
-```bash
-sudo dnf install python3
+sudo dnf install python3-pip
 ```
 
 *Arch Linux*:
@@ -64,42 +49,29 @@ sudo pacman -S python-pip
 sudo zypper install python3-pip
 ```
 
-**On macOS**:
+If pip is still missing, you can install it with `python3 -m ensurepip --upgrade`.
 
-Download `get-pip.py` and then run it
-
-```bash
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
-python get-pip.py
-```
-
-*With Brew*:
-
-```bash
-brew install python3
-```
-
-> You can verify that`pip` was installed properly by running the following command in your terminal : `pip -V` which
-> should returns the version of the installed `pip` program.
+> You can verify that `pip` was installed properly by running `python3 -m pip --version` in your terminal, which
+> should return the version of the installed `pip` program and the Python version it belongs to.
 
 ### Install package with `pip`
 
 ```bash
-pip install arkecosystem-client
+pip install arkecosystem-client==3.0.0
 ```
 
 ## Development
 
 1. Fork the [package](https://github.com/ArkEcosystem/python-client).
 
-2. Clone your forked repository.
+2. Clone the forked repository.
 
 ```bash
 git clone https://github.com/<githubusername>/python-client
 ```
 
 <!-- markdownlint-disable MD029 -->
-3. Next, move into the fresh cloned directory.
+3. Next, move into the freshly cloned directory.
 <!-- markdownlint-enable MD029 -->
 
 ```bash
@@ -107,47 +79,31 @@ cd python-client
 ```
 
 <!-- markdownlint-disable MD029 -->
-4. The next step would be to create something like a [virtual environment](https://virtualenv.pypa.io/en/latest/) to ensure no name clashes occur.
-<!-- markdownlint-enable MD029 -->
-
-<!-- markdownlint-disable MD029 -->
-5. Create and enter the virtual environment
+4. Create and activate a [virtual environment](https://docs.python.org/3/library/venv.html) to keep the dependencies of the package separate from other projects.
 <!-- markdownlint-enable MD029 -->
 
 ```bash
-   # With virtualenv (on Unix and OSx)
-   mkdir my-amazing-ark-project
-   cd my-amazing-ark-project
-   virtualenv virtualEnvName
-   source venv/bin/activate
+python3 -m venv venv
 
-   # With virtualenv (on Windows)
-   mkdir my-amazing-ark-project
-   cd my-amazing-ark-project
-   virtualenv virtualEnvName
-   .\venv\Scripts\activate.bat
+# On Linux and macOS
+source venv/bin/activate
+
+# On Windows
+.\venv\Scripts\activate
 ```
 
 <!-- markdownlint-disable MD029 -->
-6. Once inside the virtualenv, you can proceed to install the dependencies. These are listed inside the setup.py file.
+5. Install the dependencies listed in `requirements.txt` and install the package in development mode.
 <!-- markdownlint-enable MD029 -->
 
 ```bash
-   pip install \
-      requests \
-      backoff \
-      flake8 \
-      flake8-import-order \
-      flake8-print \
-      flake8-quotes \
-      pytest \
-      pytest-responses \
-      pytest-mock \
-      pytest-cov
+pip install --upgrade pip setuptools
+pip install -r requirements.txt
+pip install -e .
 ```
 
 <!-- markdownlint-disable MD029 -->
-7. Dependencies are now installed, you can now run the tests to see if everything is running as it should.
+6. Run the tests to see if everything is running as it should.
 <!-- markdownlint-enable MD029 -->
 
 ```bash

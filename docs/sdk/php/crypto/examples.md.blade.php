@@ -6,28 +6,44 @@ title: Examples
 
 ## Initialization
 
+The crypto SDK uses Devnet by default, which the examples below use as well. To use another network, select it before building transactions or deriving addresses:
+
 ```php
-use ArkEcosystem\Crypto\Transactions\Builder\Transfer;
+use ArkEcosystem\Crypto\Configuration\Network;
+use ArkEcosystem\Crypto\Networks\Mainnet;
+
+Network::set(Mainnet::new());
 ```
 
 ## Transactions
 
-A transaction is an object specifying the transfer of funds from the sender's wallet to the recipient's. Each transaction must be signed by the sender's private key to prove authenticity and origin. After broadcasting through the [client SDK](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/php/client/api-documentation/README.md#initialization), a transaction is permanently incorporated in the blockchain by a Delegate Node.
+A transaction is an object specifying the transfer of funds from the sender's wallet to the recipient's. Each transaction must be signed by the sender's private key to prove authenticity and origin. After broadcasting through the [client SDK](/docs/sdk/php/client/examples), a transaction is permanently incorporated in the blockchain by a Delegate Node.
 
 ### Sign
 
-The crypto SDK can sign a transaction using your private key or passphrase (from which the private key is generated). Ensure you are familiar with [digital signatures](https://en.wikipedia.org/wiki/Digital_signature) before using the crypto SDKs.
+The crypto SDK can sign a transaction using your passphrase, from which the private key is derived. Ensure you are familiar with [digital signatures](https://en.wikipedia.org/wiki/Digital_signature) before using the crypto SDKs. Amounts and fees are strings in arktoshi, and the nonce must be the nonce of the sender wallet plus one.
 
 ```php
-$transaction = Transfer::new()
-    ->recipient('DGihocTkwDygiFvmg6aG8jThYTic47GzU9')
-    ->amount(1 * 10 ** 8)
+use ArkEcosystem\Crypto\Transactions\Builder\TransferBuilder;
+
+$transaction = TransferBuilder::new()
+    ->recipient('D61mfSggzbvQgTUe6JhYKH2doHaqJ3Dyib')
+    ->amount('100000000')
     ->vendorField('This is a transaction from PHP')
-    ->sign('This is a top secret passphrase');
+    ->withNonce('1')
+    ->sign('this is a top secret passphrase');
 
-echo gettype($transaction);
+echo get_class($transaction);
 
->>> Transfer
+>>> ArkEcosystem\Crypto\Transactions\Builder\TransferBuilder
+```
+
+### Verify
+
+```php
+echo $transaction->verify() ? 'Valid' : 'Invalid';
+
+>>> Valid
 ```
 
 ### Serialize (AIP11)
@@ -37,11 +53,11 @@ echo gettype($transaction);
 ```php
 use ArkEcosystem\Crypto\Transactions\Serializer;
 
-$buffer = Serializer::new($transaction)->serialize();
+$serialized = Serializer::new($transaction->transaction)->serialize()->getHex();
 
-echo gettype($buffer);
+echo gettype($serialized);
 
->>> String
+>>> string
 ```
 
 ### Deserialize (AIP11)
@@ -51,11 +67,11 @@ echo gettype($buffer);
 ```php
 use ArkEcosystem\Crypto\Transactions\Deserializer;
 
-$transaction = Deserializer::new($serializedTransaction)->deserialize();
+$transaction = Deserializer::new($serialized)->deserialize();
 
-echo gettype($transaction);
+echo get_class($transaction);
 
->>> ArkTransaction
+>>> ArkEcosystem\Crypto\Transactions\Types\Transfer
 ```
 
 ## Message
@@ -71,32 +87,32 @@ use ArkEcosystem\Crypto\Utils\Message;
 
 $message = Message::sign('Hello World', 'this is a top secret passphrase');
 
-echo gettype($message);
+echo get_class($message);
 
->>> self
+>>> ArkEcosystem\Crypto\Utils\Message
 ```
 
 ### Verify
 
-> A message's signature can easily be verified by hash, without the private key that signed the message, by using the `verify` method.
+> A message's signature can easily be verified by hash, without the private key that signed the message, by using the `verify` method. Both ECDSA and Schnorr signatures are supported, so messages signed with ARK Vault can be verified as well.
 
 ```php
 use ArkEcosystem\Crypto\Utils\Message;
 
 $message = Message::new([
-    'publickey' => 'validPublicKey',
+    'publicKey' => 'validPublicKey',
     'signature' => 'validSignature',
-    'message' => 'Hello World'
+    'message'   => 'Hello World',
 ]);
 
-echo($message->verify() ? 'Valid' : 'Invalid');
+echo $message->verify() ? 'Valid' : 'Invalid';
 
 >>> 'Valid' | 'Invalid'
 ```
 
 ## Identities
 
-> The identities class allows for the creation and inspection of keyPairs from `passphrases`. Here you find vital functions when creating transactions and managing wallets.
+> The identities classes allow for the creation and inspection of key pairs from `passphrases`. Here you find vital functions when creating transactions and managing wallets.
 
 ### Derive the Address from a Passphrase
 
@@ -105,9 +121,9 @@ use ArkEcosystem\Crypto\Identities\Address;
 
 $address = Address::fromPassphrase('this is a top secret passphrase');
 
-echo gettype($address);
+echo $address;
 
->>> string
+>>> D61mfSggzbvQgTUe6JhYKH2doHaqJ3Dyib
 ```
 
 ### Derive the Address from a Public Key
@@ -126,8 +142,9 @@ echo gettype($address);
 
 ```php
 use ArkEcosystem\Crypto\Identities\Address;
+use ArkEcosystem\Crypto\Identities\PrivateKey;
 
-$address = Address::fromPrivateKey('validPrivateKey');
+$address = Address::fromPrivateKey(PrivateKey::fromHex('validPrivateKey'));
 
 echo gettype($address);
 
@@ -139,16 +156,16 @@ echo gettype($address);
 ```php
 use ArkEcosystem\Crypto\Identities\Address;
 
-$address = Address::validate('validAddress');
+$isValid = Address::validate('validAddress');
 
-echo gettype($address);
+echo gettype($isValid);
 
->>> bool
+>>> boolean
 ```
 
 ## Private Key
 
-> As the name implies, private keys and passphrases are to remain private. Never store these unencrypted and minimize access to these secrets
+> As the name implies, private keys and passphrases are to remain private. Never store these unencrypted and minimize access to these secrets.
 
 ### Derive the Private Key from a Passphrase
 
@@ -157,22 +174,21 @@ use ArkEcosystem\Crypto\Identities\PrivateKey;
 
 $privateKey = PrivateKey::fromPassphrase('this is a top secret passphrase');
 
-echo gettype($privateKey);
+echo get_class($privateKey);
 
->>> EcPrivateKey
+>>> ArkEcosystem\Crypto\Identities\PrivateKey
 ```
 
-### Derive the Private Key Instance Object from a Hexadecimal Encoded String
+### Derive the Private Key from a Hexadecimal Encoded String
 
 ```php
 use ArkEcosystem\Crypto\Identities\PrivateKey;
 
 $privateKey = PrivateKey::fromHex('validHexString');
 
-echo gettype($privateKey);
+echo get_class($privateKey);
 
-
->>> EcPrivateKey
+>>> ArkEcosystem\Crypto\Identities\PrivateKey
 ```
 
 ### Derive the Private Key from a WIF
@@ -182,9 +198,9 @@ use ArkEcosystem\Crypto\Identities\PrivateKey;
 
 $privateKey = PrivateKey::fromWif('validWif');
 
-echo gettype($privateKey);
+echo get_class($privateKey);
 
->>> EcPrivateKey
+>>> ArkEcosystem\Crypto\Identities\PrivateKey
 ```
 
 ## Public Key
@@ -198,33 +214,37 @@ use ArkEcosystem\Crypto\Identities\PublicKey;
 
 $publicKey = PublicKey::fromPassphrase('this is a top secret passphrase');
 
-echo gettype($publicKey);
+echo $publicKey->getHex();
 
->>> EcPublicKey
+>>> 034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192
 ```
 
-### Derive the Public Key Instance Object from a Hexadecimal Encoded String
+### Derive the Public Key from a Hexadecimal Encoded String
 
 ```php
 use ArkEcosystem\Crypto\Identities\PublicKey;
 
 $publicKey = PublicKey::fromHex('validHexString');
 
-echo gettype($publicKey);
+echo get_class($publicKey);
 
->>> EcPublicKey
+>>> ArkEcosystem\Crypto\Identities\PublicKey
 ```
 
-### Validate a Public Key
+### Verify a Schnorr Signature
+
+`verifySchnorr()` verifies a 64-byte Schnorr signature over a 32-byte hash. Use `verifySchnorrOrECDSA()` to accept both Schnorr and ECDSA signatures.
 
 ```php
 use ArkEcosystem\Crypto\Identities\PublicKey;
+use ArkEcosystem\Crypto\Utils\Hash;
 
-$publicKey = PublicKey::validate('validPublicKey');
+$publicKey = PublicKey::fromHex('034151a3ec46b5670a682b0a63394f863587d1bc97483b1b6c70eb58e7f0aed192');
+$signature = '2521d2ebe067546920bec3becc581d4d8186d4d2431980b34834ad3d3945be6ed32d10b6499307ba499b72448c971516a9e2be96c79cbf2ad5948b06c1ab242a';
 
-echo gettype($publicKey);
+echo $publicKey->verifySchnorr(Hash::sha256('Hello World'), $signature) ? 'Valid' : 'Invalid';
 
->>> EcPublicKey
+>>> Valid
 ```
 
 ## WIF

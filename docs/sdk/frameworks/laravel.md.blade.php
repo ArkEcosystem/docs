@@ -46,13 +46,13 @@ _This class contains no public methods of interest, it should be added to the pr
 
 ## Examples
 
-Here you can see an example of just how simple this package is to use. Out of the box, the default adapter is `main`. After you enter your authentication details in the config file, it will just work:
+Here you can see an example of just how simple this package is to use. Out of the box, the default connection is `main`. After you enter your connection details in the config file, it will just work:
 
 ```php
 // You can alias this in config/app.php.
 use ArkEcosystem\Ark\Facades\Ark;
 
-Ark::api('Wallets')->wallets();
+Ark::api('Wallets')->all();
 // We're done here - how easy was that, it just works!
 ```
 
@@ -77,7 +77,7 @@ Ark::getDefaultConnection(); // This will return main.
 Ark::setDefaultConnection('alternative'); // The default is now alternative.
 ```
 
-If you prefer to use dependency injection over facades like me, then you can inject the manager:
+If you prefer to use dependency injection over facades, you can inject the manager:
 
 ```php
 use ArkEcosystem\Ark\ArkManager;
@@ -102,4 +102,4 @@ App::make('Foo')->bar($params);
 
 ## API Documentation
 
-There are other classes in this package that are not documented here. This is because the package is a Laravel wrapper of the ARK PHP-Client package.
+There are other classes in this package that are not documented here. This is because the package is a Laravel wrapper of [the ARK php-client package](https://github.com/ArkEcosystem/php-client).
