@@ -4,48 +4,39 @@ title: Installation
 
 # Installation
 
-Python can be downloaded [here](https://www.python.org/downloads/).
+The Python SDKs run on **Python 3.11 or newer**. Python can be downloaded [here](https://www.python.org/downloads/).
 
-For further information on how to install Python on your operating system :
+| Package | PyPI name | Minimum Python version |
+| :--- | :--- | :--- |
+| Crypto SDK 3.0.0 | [`arkecosystem-crypto`](https://pypi.org/project/arkecosystem-crypto/) | Python 3.11 |
+| Client SDK 3.0.0 | [`arkecosystem-client`](https://pypi.org/project/arkecosystem-client/) | Python 3.11 |
+
+For further information on how to install Python on your operating system:
 
 [Windows guide](https://docs.python.org/3/using/windows.html)
 
 [Unix guide](https://docs.python.org/3/using/unix.html)
 
-[OSx guide](https://docs.python.org/3/using/mac.html)
+[macOS guide](https://docs.python.org/3/using/mac.html)
 
-On OSx you can also install Python through `HomeBrew`, which would also install pip along, to do so, you need to [install HomeBrew](https://brew.sh/) and then run the following command : `brew install python3`
+On macOS you can also install Python through [Homebrew](https://brew.sh/) by running `brew install python`.
 
 ## Install `pip`
 
 > pip is the standard package manager for Python. It allows you to install and manage additional packages that are not part of the Python standard library.
 
-**On Windows :**
-
-* Download [get-pip.py](https://bootstrap.pypa.io/get-pip.py)
-* Open your terminal (`powershell`, `cmd`, ...) and navigate to the folder containing `get-pip.py`
-* Run the following command : `python get-pip.py`
-* Pip is now installed
-
-**On Unix :**
+The installers from [python.org](https://www.python.org/downloads/) and Homebrew already include pip. On Linux, pip is usually packaged separately from Python:
 
 _Debian / Ubuntu_:
 
 ```bash
-sudo apt install python3-pip
+sudo apt install python3-pip python3-venv
 ```
 
-_CentOS / Rhel_:
+_Fedora / CentOS / RHEL_:
 
 ```bash
-sudo yum install epel-release
-sudo yum install python-pip
-```
-
-_Fedora_:
-
-```bash
-sudo dnf install python3
+sudo dnf install python3-pip
 ```
 
 _Arch Linux_:
@@ -60,19 +51,8 @@ _openSUSE_:
 sudo zypper install python3-pip
 ```
 
-**On macOS**:
+If pip is still missing, you can install it with `python3 -m ensurepip --upgrade`.
 
-Download `get-pip.py` and then run it
+> You can verify that `pip` was installed properly by running `python3 -m pip --version` in your terminal, which should return the version of the installed `pip` program and the Python version it belongs to.
 
-```bash
-curl https://bootstrap.pypa.io/get-pip.py -o get-pip.py
-python get-pip.py
-```
-
-_With Brew_:
-
-```bash
-brew install python3
-```
-
-> You can verify that`pip` was installed properly by running the following command in your terminal : `pip -V` which should returns the version of the installed `pip` program.
+Once Python and pip are installed, add the SDKs to your project as described in the [Crypto](/docs/sdk/python/crypto/intro) and [Client](/docs/sdk/python/client/intro) getting started guides.

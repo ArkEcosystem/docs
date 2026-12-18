@@ -12,7 +12,7 @@ title: API Documentation
 def get_fee(transaction_type):
 ```
 
-Get a fee for a given transaction type
+Get the fee of a transaction type. Defaults to the fees in `crypto.constants.TRANSACTION_FEES`.
 
 #### Parameters
 
@@ -30,14 +30,14 @@ Get a fee for a given transaction type
 def set_fee(transaction_type, value):
 ```
 
-Set a fee
+Set the fee of a transaction type. Builders created afterwards use this fee by default.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | int | transaction_type | Yes | Transaction type for which we wish to set a fee |
-| int | value | Yes | Fee for a given transaction type |
+| int | value | Yes | Fee for the transaction type |
 
 #### Return Value
 
@@ -51,13 +51,13 @@ Set a fee
 def set_network(network_object):
 ```
 
-Set what network you want to use in the crypto library
+Set the network to use in the crypto library.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Network | network_object | Yes | Testnet, Devnet, Mainnet |
+| class | network_object | Yes | `Devnet`, `Mainnet` or `Testnet`, see [crypto.networks](#cryptonetworks) |
 
 #### Return Value
 
@@ -69,7 +69,7 @@ Set what network you want to use in the crypto library
 def get_network():
 ```
 
-Get settings for a selected network, default network is devnet
+Get the settings of the selected network as a `dict` with the `epoch`, `version` and `wif` keys. The default network is Devnet.
 
 #### Return Value
 
@@ -81,19 +81,76 @@ Get settings for a selected network, default network is devnet
 def set_custom_network(epoch, version, wif):
 ```
 
-Set custom network
+Set a custom network.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| datetime | epoch | Yes | Network epoch time |
+| datetime | epoch | Yes | Network epoch time, as a naive UTC `datetime` |
 | int | version | Yes | Network version |
 | int | wif | Yes | Network WIF |
 
 #### Return Value
 
 `<class 'NoneType'>`
+
+## crypto.constants
+
+### Transaction Types
+
+| Name | Value |
+| :--- | :--- |
+| `TRANSACTION_TRANSFER` | `0` |
+| `TRANSACTION_SECOND_SIGNATURE_REGISTRATION` | `1` |
+| `TRANSACTION_DELEGATE_REGISTRATION` | `2` |
+| `TRANSACTION_VOTE` | `3` |
+| `TRANSACTION_MULTI_SIGNATURE_REGISTRATION` | `4` |
+| `TRANSACTION_IPFS` | `5` |
+| `TRANSACTION_MULTI_PAYMENT` | `6` |
+| `TRANSACTION_DELEGATE_RESIGNATION` | `7` |
+
+`TRANSACTION_TYPES` maps each transaction type to its name, such as `'transfer'`, and `TRANSACTION_FEES` maps each transaction type to its default fee.
+
+### `TRANSACTION_TYPE_GROUP`
+
+```python
+class TRANSACTION_TYPE_GROUP(Enum):
+```
+
+Type groups of transactions, which can be passed to `set_type_group()`.
+
+| Name | Value |
+| :--- | :--- |
+| `TEST` | `0` |
+| `CORE` | `1` |
+| `RESERVED` | `1000` |
+
+## crypto.exceptions
+
+### `ArkCryptoException`
+
+```python
+class ArkCryptoException(Exception):
+```
+
+Base class of all exceptions raised by the crypto library.
+
+### `ArkSerializerException`
+
+```python
+class ArkSerializerException(ArkCryptoException):
+```
+
+Raised when a transaction cannot be serialized, such as when no transaction data is provided.
+
+### `ArkInvalidTransaction`
+
+```python
+class ArkInvalidTransaction(ArkCryptoException):
+```
+
+Raised when the signature of a transaction is invalid.
 
 ## crypto.identity.address
 
@@ -103,14 +160,14 @@ Set custom network
 def address_from_public_key(public_key, network_version=None):
 ```
 
-Get an address from a public key
+Get an address from a public key.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | public_key | Yes | Public key |
-| int | network_version | No | Version of the network |
+| str | public_key | Yes | Public key in hex format |
+| int | network_version | No | Version of the network, defaults to the version of the selected network |
 
 #### Return Value
 
@@ -122,14 +179,14 @@ Get an address from a public key
 def address_from_private_key(private_key, network_version=None):
 ```
 
-Get an address from private key
+Get an address from a private key.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | private_key | Yes | Private key |
-| int | network_version | No | Version of the network |
+| str | private_key | Yes | Private key in hex format |
+| int | network_version | No | Version of the network, defaults to the version of the selected network |
 
 #### Return Value
 
@@ -141,14 +198,14 @@ Get an address from private key
 def address_from_passphrase(passphrase, network_version=None):
 ```
 
-Get an address from passphrase
+Get an address from a passphrase.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | str | passphrase | Yes | Passphrase |
-| int | network_version | No | Version of the network |
+| int | network_version | No | Version of the network, defaults to the version of the selected network |
 
 #### Return Value
 
@@ -160,14 +217,14 @@ Get an address from passphrase
 def validate_address(address, network_version=None):
 ```
 
-Validate a given address
+Validate that an address belongs to a network.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | str | address | Yes | Address to validate |
-| int | network_version | No | Version of the network |
+| int | network_version | No | Version of the network, defaults to the version of the selected network |
 
 #### Return Value
 
@@ -175,23 +232,41 @@ Validate a given address
 
 ## crypto.identity.private_key.PrivateKey
 
+### `__init__()`
+
+```python
+def __init__(self, private_key):
+```
+
+Create a new private key. The `public_key` attribute holds the matching compressed public key in hex format.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| str | private_key | Yes | Private key in hex format |
+
+#### Return Value
+
+`<class 'crypto.identity.private_key.PrivateKey'>`
+
 ### `sign()`
 
 ```python
 def sign(self, message):
 ```
 
-Sign a message with this private key object
+Sign a message with this private key, using ECDSA.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | message | Yes | Bytes data you want to sign |
+| bytes | message | Yes | Data you want to sign |
 
 #### Return Value
 
-`<class 'NoneType'>`
+`<class 'str'>`
 
 ### `to_hex()`
 
@@ -199,7 +274,7 @@ Sign a message with this private key object
 def to_hex(self):
 ```
 
-Returns a private key in hex format
+Get the private key in hex format.
 
 #### Return Value
 
@@ -208,10 +283,11 @@ Returns a private key in hex format
 ### `from_passphrase()`
 
 ```python
+@classmethod
 def from_passphrase(cls, passphrase):
 ```
 
-Create PrivateKey object from a given passphrase
+Create a private key from a passphrase.
 
 #### Parameters
 
@@ -221,35 +297,54 @@ Create PrivateKey object from a given passphrase
 
 #### Return Value
 
-`<class 'PrivateKey'>`
+`<class 'crypto.identity.private_key.PrivateKey'>`
 
 ### `from_hex()`
 
 ```python
-def from_hex(self, private_key):
+@classmethod
+def from_hex(cls, private_key):
 ```
 
-Create PrivateKey object from a given hex private key
+Create a private key from a private key in hex format.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | private_key | Yes | Private key |
+| str | private_key | Yes | Private key in hex format |
 
 #### Return Value
 
-`<class 'PrivateKey'>`
+`<class 'crypto.identity.private_key.PrivateKey'>`
 
 ## crypto.identity.public_key.PublicKey
 
+### `__init__()`
+
+```python
+def __init__(self, public_key):
+```
+
+Create a new public key.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| str | public_key | Yes | Public key in hex format |
+
+#### Return Value
+
+`<class 'crypto.identity.public_key.PublicKey'>`
+
 ### `to_hex()`
 
 ```python
 def to_hex(self):
 ```
 
-Returns a public key in hex format
+Get the compressed public key in hex format.
 
 #### Return Value
 
@@ -258,10 +353,11 @@ Returns a public key in hex format
 ### `from_passphrase()`
 
 ```python
+@classmethod
 def from_passphrase(cls, passphrase):
 ```
 
-Create PublicKey object from a given passphrase
+Get the compressed public key of a passphrase in hex format. Unlike `from_hex()`, this returns a string and not a `PublicKey` instance.
 
 #### Parameters
 
@@ -271,25 +367,26 @@ Create PublicKey object from a given passphrase
 
 #### Return Value
 
-`<class 'PublicKey'>`
+`<class 'str'>`
 
 ### `from_hex()`
 
 ```python
+@classmethod
 def from_hex(cls, public_key):
 ```
 
-Create PublicKey object from a given hex private key
+Create a public key from a public key in hex format.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | public_key | Yes | Public key |
+| str | public_key | Yes | Public key in hex format |
 
 #### Return Value
 
-`<class 'PublicKey'>`
+`<class 'crypto.identity.public_key.PublicKey'>`
 
 ## crypto.identity.wif
 
@@ -299,20 +396,32 @@ Create PublicKey object from a given hex private key
 def wif_from_passphrase(passphrase, network_wif=None):
 ```
 
-Get wif from passphrase
+Get the WIF of a passphrase.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | str | passphrase | Yes | Passphrase |
-| int | network_wif | No | Network WIF |
+| int | network_wif | No | WIF of the network, defaults to the WIF of the selected network |
 
 #### Return Value
 
 `<class 'str'>`
 
+## crypto.networks
+
+The networks that can be passed to `set_network()`. Each network is a class with the `epoch`, `version` and `wif` attributes.
+
+| Class | Version | WIF |
+| :--- | :--- | :--- |
+| `crypto.networks.devnet.Devnet` | `30` | `170` |
+| `crypto.networks.mainnet.Mainnet` | `23` | `170` |
+| `crypto.networks.testnet.Testnet` | `23` | `186` |
+
 ## crypto.transactions.builder.base.BaseTransactionBuilder
+
+All transaction builders extend this class. The transaction that is being built is available as the `transaction` attribute, which is a `crypto.transactions.transaction.Transaction`.
 
 ### `to_dict()`
 
@@ -320,7 +429,7 @@ Get wif from passphrase
 def to_dict(self):
 ```
 
-Convert the transaction to its dictionary representation.
+Convert the transaction to its dictionary representation. Only attributes that are set are included.
 
 #### Return Value
 
@@ -332,11 +441,11 @@ Convert the transaction to its dictionary representation.
 def to_json(self):
 ```
 
-Convert the transaction to its JSON representation
+Convert the transaction to its JSON representation.
 
 #### Return Value
 
-`<class 'dict'>`
+`<class 'str'>`
 
 ### `schnorr_sign()`
 
@@ -344,7 +453,7 @@ Convert the transaction to its JSON representation
 def schnorr_sign(self, passphrase):
 ```
 
-Sign the transaction using the given passphrase
+Sign the transaction with a Schnorr signature. This also sets the sender public key and the id of the transaction.
 
 #### Parameters
 
@@ -362,7 +471,7 @@ Sign the transaction using the given passphrase
 def second_sign(self, passphrase):
 ```
 
-Sign the transaction using the given second passphrase
+Add a second signature to the transaction, after it was signed with `schnorr_sign()`. This also updates the id of the transaction.
 
 #### Parameters
 
@@ -380,26 +489,44 @@ Sign the transaction using the given second passphrase
 def multi_sign(self, passphrase, index):
 ```
 
-Sign the transaction using the given passphrase. A signature will be generated inside the signatures array of the transaction at the specified index.
+Add a signature of a participant to the `signatures` list of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | passphrase | Yes | Passphrase associated with the account sending this transaction |
-| int | index | Yes | Index of the signature for the signatures array. Starts at 0. |
+| str | passphrase | Yes | Passphrase of the participant |
+| int | index | Yes | Index of the participant, starting at 0. Pass `-1` to use the number of signatures that were already added |
 
 #### Return Value
 
 `<class 'NoneType'>`
 
-### `verify_schnorr()`
+### `schnorr_verify()`
 
 ```python
-def verify_schnorr(self):
+def schnorr_verify(self):
 ```
 
-Verify the transaction validity
+Verify the signature of the transaction. Raises an `ArkInvalidTransaction` exception if the signature is invalid.
+
+#### Return Value
+
+`<class 'bool'>`
+
+### `schnorr_verify_second()`
+
+```python
+def schnorr_verify_second(self, secondPublicKey):
+```
+
+Verify the second signature of the transaction. Raises an `ArkInvalidTransaction` exception if the second signature is invalid.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| str | secondPublicKey | Yes | Second public key of the sender in hex format |
 
 #### Return Value
 
@@ -411,7 +538,7 @@ Verify the transaction validity
 def schnorr_verify_multisig(self):
 ```
 
-Verify the multisignature transaction validity
+Verify the signature of a transaction that includes multi signatures. Raises an `ArkInvalidTransaction` exception if the signature is invalid.
 
 #### Return Value
 
@@ -429,7 +556,7 @@ Set the nonce of the transaction.
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | nonce | Yes | Sequential Nonce of the transaction |
+| int | nonce | Yes | Sequential nonce of the transaction |
 
 #### Return Value
 
@@ -459,13 +586,13 @@ Set the amount of the transaction.
 def set_sender_public_key(self, public_key):
 ```
 
-Set the Public Key of the transaction.
+Set the sender public key of the transaction. `schnorr_sign()` overwrites it with the public key of the passphrase.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | public_key | Yes | Public key of the transaction |
+| str | public_key | Yes | Public key of the sender in hex format |
 
 #### Return Value
 
@@ -477,13 +604,13 @@ Set the Public Key of the transaction.
 def set_expiration(self, expiration):
 ```
 
-Set the block-height or time when the transaction should expire.
+Set the expiration of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int, HTLC_LOCK_EXPIRATION_TYPE | expiration | Yes | Expiration of the transaction |
+| int | expiration | Yes | Expiration of the transaction |
 
 #### Return Value
 
@@ -515,7 +642,7 @@ Set the type group of the transaction.
 def __init__(self, username, fee=None):
 ```
 
-Create a new DelegateRegistration transaction instance
+Create a new delegate registration transaction.
 
 #### Parameters
 
@@ -528,24 +655,6 @@ Create a new DelegateRegistration transaction instance
 
 `<class 'crypto.transactions.builder.delegate_registration.DelegateRegistration'>`
 
-### `sign()`
-
-```python
-def sign(self, passphrase):
-```
-
-Sign the transaction using the given passphrase
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| str | passphrase | Yes | Passphrase |
-
-#### Return Value
-
-`<class 'NoneType'>`
-
 ## crypto.transactions.builder.delegate_resignation.DelegateResignation
 
 ### `__init__()`
@@ -554,7 +663,7 @@ Sign the transaction using the given passphrase
 def __init__(self, fee=None):
 ```
 
-Create a new DelegateResignation transaction instance
+Create a new delegate resignation transaction.
 
 #### Parameters
 
@@ -572,7 +681,7 @@ Create a new DelegateResignation transaction instance
 def get_type_group(self):
 ```
 
-Get the type group of the Transaction.
+Get the type group of the transaction.
 
 #### Return Value
 
@@ -583,15 +692,16 @@ Get the type group of the Transaction.
 ### `__init__()`
 
 ```python
-def __init__(self, fee=None):
+def __init__(self, ipfs_id, fee=None):
 ```
 
-Create a new IPFS transaction instance
+Create a new IPFS transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
+| str | ipfs_id | Yes | IPFS hash |
 | int | fee | No | Transaction fee |
 
 #### Return Value
@@ -604,7 +714,7 @@ Create a new IPFS transaction instance
 def get_type_group(self):
 ```
 
-Get the type group of the Transaction.
+Get the type group of the transaction.
 
 #### Return Value
 
@@ -615,15 +725,16 @@ Get the type group of the Transaction.
 ### `__init__()`
 
 ```python
-def __init__(self, fee=None):
+def __init__(self, vendorField=None, fee=None):
 ```
 
-Create a new MultiPayment transaction instance
+Create a new multi payment transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
+| str | vendorField | No | Vendor field, at most 255 bytes |
 | int | fee | No | Transaction fee |
 
 #### Return Value
@@ -636,7 +747,7 @@ Create a new MultiPayment transaction instance
 def get_type_group(self):
 ```
 
-Get the type group of the Transaction.
+Get the type group of the transaction.
 
 #### Return Value
 
@@ -648,14 +759,14 @@ Get the type group of the Transaction.
 def add_payment(self, amount, recipient_id):
 ```
 
-Add a payment to the Payments array of a Transaction.
+Add a payment to the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | amount | Yes | Transaction amount |
-| string | recipient_id | Yes | Transaction recipient |
+| int | amount | Yes | Amount of the payment |
+| str | recipient_id | Yes | Address of the recipient |
 
 #### Return Value
 
@@ -669,13 +780,13 @@ Add a payment to the Payments array of a Transaction.
 def __init__(self, fee=None):
 ```
 
-Create a new MultiSignatureRegistration transaction instance
+Create a new multi signature registration transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | fee | No | Transaction fee |
+| int | fee | No | Transaction fee, which `set_public_keys()` multiplies by the number of participants plus one |
 
 #### Return Value
 
@@ -687,13 +798,13 @@ Create a new MultiSignatureRegistration transaction instance
 def set_min(self, minimum_participants):
 ```
 
-Set the minimum amount of participants of a Transaction.
+Set the minimum number of participants that have to sign a transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | minimum_participants | Yes | Transaction minimum participants |
+| int | minimum_participants | Yes | Minimum number of participants |
 
 #### Return Value
 
@@ -705,13 +816,13 @@ Set the minimum amount of participants of a Transaction.
 def set_public_keys(self, public_keys):
 ```
 
-Set the public keys of a Transaction.
+Set the public keys of the participants. The fee of the transaction is multiplied by the number of public keys plus one.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| list | public_keys | Yes | Transaction public keys participants |
+| list | public_keys | Yes | Public keys of the participants in hex format |
 
 #### Return Value
 
@@ -723,13 +834,13 @@ Set the public keys of a Transaction.
 def add_participant(self, public_key):
 ```
 
-Add a participant with his public key to the Transaction.
+Add the public key of a participant. The fee of the transaction is set to the default multi signature registration fee multiplied by the number of public keys plus one.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | public_key | Yes | Participant public key |
+| str | public_key | Yes | Public key of the participant in hex format |
 
 #### Return Value
 
@@ -743,123 +854,20 @@ Add a participant with his public key to the Transaction.
 def __init__(self, second_passphrase, fee=None):
 ```
 
-Create a new SecondSignatureRegistration transaction instance
+Create a new second signature registration transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | second_passphrase | No | Second passphrase |
+| str | second_passphrase | Yes | Second passphrase to register |
 | int | fee | No | Transaction fee |
 
 #### Return Value
 
 `<class 'crypto.transactions.builder.second_signature_registration.SecondSignatureRegistration'>`
 
-## crypto.transactions.builder.htlc_lock.HtlcLock
-
-### `__init__()`
-
-```python
-def __init__(self, recipient_id, secret_hash, expiration_type, expiration_value, fee=None):
-```
-
-Create a new HtlcLock transaction instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| str | recipient_id | Yes | Transaction recipient |
-| str | secret_hash | Yes | Transaction secret hash. The same hash must be used in the corresponding "claim" transaction |
-| int | expiration_type | Yes | Transaction expiration type. Either block height or network epoch timestamp based |
-| int | expiration_value | Yes | Transaction expiration value. The block-height or time when the transaction should expire |
-| int | fee | No | Transaction fee |
-
-#### Return Value
-
-`<class 'crypto.transactions.builder.htlc_lock.HtlcLock'>`
-
-### `get_type_group()`
-
-```python
-def get_type_group(self):
-```
-
-Get the type group of the Transaction.
-
-#### Return Value
-
-`<class 'int'>`
-
-## crypto.transactions.builder.htlc_claim.HtlcClaim
-
-### `__init__()`
-
-```python
-def __init__(self, transaction_id, unlock_secret, fee=None):
-```
-
-Create a new HtlcClaim transaction instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| str | transaction_id | Yes | HTLC Lock transaction id |
-| str | unlock_secret | Yes | Transaction secret hash |
-| int | fee | No | Transaction fee |
-
-#### Return Value
-
-`<class 'crypto.transactions.builder.htlc_claim.HtlcClaim'>`
-
-### `get_type_group()`
-
-```python
-def get_type_group(self):
-```
-
-Get the type group of the Transaction.
-
-#### Return Value
-
-`<class 'int'>`
-
-## crypto.transactions.builder.htlc_refund.HtlcRefund
-
-### `__init__()`
-
-```python
-def __init__(self, transaction_id, fee=None):
-```
-
-Create a new HtlcRefund transaction instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| str | transaction_id | Yes | HTLC Lock transaction id |
-| int | fee | No | Transaction fee |
-
-#### Return Value
-
-`<class 'crypto.transactions.builder.htlc_refund.HtlcRefund'>`
-
-### `get_type_group()`
-
-```python
-def get_type_group(self):
-```
-
-Get the type group of the Transaction.
-
-#### Return Value
-
-`<class 'int'>`
-
-## crypto.transactions.builder.Transfer.Transfer
+## crypto.transactions.builder.transfer.Transfer
 
 ### `__init__()`
 
@@ -867,15 +875,15 @@ Get the type group of the Transaction.
 def __init__(self, recipientId, amount, vendorField=None, fee=None):
 ```
 
-Create a new Transfer transaction instance
+Create a new transfer transaction. Raises a `ValueError` if the amount is not a positive integer.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | recipientId | Yes | Recipient identifier |
-| int | amount | Yes | Transaction amount |
-| str | vendorField | No | Transaction vendorfield |
+| str | recipientId | Yes | Address of the recipient |
+| int | amount | Yes | Amount of the transaction |
+| str | vendorField | No | Vendor field, at most 255 bytes |
 | int | fee | No | Transaction fee |
 
 #### Return Value
@@ -890,857 +898,422 @@ Create a new Transfer transaction instance
 def __init__(self, vote, fee=None):
 ```
 
-Create a new Vote transaction instance
+Create a new vote transaction. Sign it with `schnorr_sign()`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | vote | Yes | Vote |
+| str | vote | Yes | Public key of the delegate, prefixed with `+` to vote or `-` to unvote |
 | int | fee | No | Transaction fee |
 
 #### Return Value
 
 `<class 'crypto.transactions.builder.vote.Vote'>`
 
-### `sign()`
-
-```python
-def sign(self, passphrase):
-```
-
-Sign the transaction using the given passphrase
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| str | passphrase | Yes | Passphrase |
-
-#### Return Value
-
-`<class 'NoneType'>`
-
-## crypto.transactions.deserializers.base
+## crypto.transactions.deserializer.Deserializer
 
 ### `__init__()`
-
-```python
-def __init__(self, serialized, asset_offset, transaction):
-```
-
-Create a new deserializer instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ??? | serialized | Yes | Serialized |
-| ??? | asset_offset | Yes | Offset |
-| ??? | transaction | Yes | Transaction |
-
-#### Return Value
-
-`<class 'crypto.transactions.deserializers.base.BaseDeserializer'>`
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of transaction data
-
-#### Return Value
-
-`NotImplementedError`
-
-## crypto.transactions.deserializers.delegate_registration
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "delegate registration" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.delegate_resignation
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "delegate resignation" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.htlc_lock
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "HTLC Lock" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.htlc_claim
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "HTLC Claim" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.htlc_refund
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "HTLC refund" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.ipfs
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "IPFS" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.multi_payment
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "multi payments" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.multi_signature_registration
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "multi signature registration" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.second_signature_registration
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "second signature" data.
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.transfer
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "transfer" data
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.deserializers.vote
-
-### `deserialize()`
-
-```python
-def deserialize(self):
-```
-
-Handle the deserialization of "vote" data.
-
-#### Return Value
-
-`<class 'dict'>`
-
-## crypto.transactions.serializers.base
-
-### `__init__()`
-
-```python
-def __init__(self, transaction, byte_data=bytes()):
-```
-
-Create a new serializer instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Transaction | transaction | Yes | Transaction |
-| bytes | byte_data | No | ... |
-
-#### Return Value
-
-`<class 'crypto.transactions.serializers.base.BaseSerializer'>`
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of transaction data
-
-#### Return Value
-
-`NotImplementedError`
-
-## crypto.transactions.serializers.delegate_registration
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "delegate registration" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.delegate_resignation
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "delegate resignation" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.htlc_lock
-
-### `serialize()`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "HTLC Lock" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.htlc_claim
-
-### `serialize()`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "HTLC Claim" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.htlc_refund
-
-### `serialize()`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "HTLC Refund" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.ipfs
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "ipfs" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.multi_payment
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "multi payment" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.multi_signature_registration
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "multi signature" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.second_signature_registration
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "second signature" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.transfer
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "transfer" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.serializers.vote
-
-### `serialize`
-
-```python
-def serialize(self):
-```
-
-Handle the serialization of "vote" data
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.deserializer
-
-### `__init__`
 
 ```python
 def __init__(self, serialized):
 ```
 
-Create a new deserializer instance
+Create a new deserializer.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | serialized | Yes | Serialized |
+| str | serialized | Yes | Serialized transaction in hex format |
 
 #### Return Value
 
 `<class 'crypto.transactions.deserializer.Deserializer'>`
 
-### `deserialize`
+### `deserialize()`
 
 ```python
 def deserialize(self):
 ```
 
-Perform AIP11 compliant deserialization
+Perform AIP11 compliant deserialization. A vendor field is set as `vendorFieldHex`, and `signature` is left unset when the transaction is not signed.
 
 #### Return Value
 
 `<class 'crypto.transactions.transaction.Transaction'>`
 
-### `_handle_transaction_type`
+## crypto.transactions.deserializers
+
+Each transaction type has its own deserializer, which `Deserializer` uses to read the type specific data of a transaction. Each deserializer extends `crypto.transactions.deserializers.base.BaseDeserializer` and implements `deserialize()`, which returns the `Transaction` that was passed to it with the deserialized data added.
 
 ```python
-def _handle_transaction_type(self, asset_offset, transaction):
+def __init__(self, serialized, asset_offset, transaction):
 ```
-
-Handle the deserialization of transaction data
-
-#### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | asset_offset | Yes | Offset |
-| transaction.Transaction | transaction | Yes | Transaction |
+| bytes | serialized | Yes | Serialized transaction |
+| int | asset_offset | Yes | Offset of the type specific data, in hex characters |
+| Transaction | transaction | Yes | Transaction to add the deserialized data to |
 
-#### Return Value
+| Transaction type | Deserializer |
+| :--- | :--- |
+| Transfer | `crypto.transactions.deserializers.transfer.TransferDeserializer` |
+| Second Signature Registration | `crypto.transactions.deserializers.second_signature_registration.SecondSignatureRegistrationDeserializer` |
+| Delegate Registration | `crypto.transactions.deserializers.delegate_registration.DelegateRegistrationDeserializer` |
+| Vote | `crypto.transactions.deserializers.vote.VoteDeserializer` |
+| Multi Signature Registration | `crypto.transactions.deserializers.multi_signature_registration.MultiSignatureRegistrationDeserializer` |
+| IPFS | `crypto.transactions.deserializers.ipfs.IPFSDeserializer` |
+| Multi Payment | `crypto.transactions.deserializers.multi_payment.MultiPaymentDeserializer` |
+| Delegate Resignation | `crypto.transactions.deserializers.delegate_resignation.DelegateResignationDeserializer` |
 
-`<class 'crypto.transactions.transaction.Transaction'>`
+## crypto.transactions.serializer.Serializer
 
-### `_handle_version_two`
-
-```python
-def _handle_version_two(self, transaction):
-```
-
-Handle the deserialization of transaction data with a version of 2.0.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| transaction.Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`<class 'NoneType'>`
-
-## crypto.transactions.serializer
-
-### `__init__`
+### `__init__()`
 
 ```python
 def __init__(self, transaction):
 ```
 
-Create a new serializer instance
+Create a new serializer. Raises an `ArkSerializerException` if no transaction data is provided.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| transaction.Transaction | transaction | Yes | Transaction |
+| dict | transaction | Yes | Transaction data, such as the result of `to_dict()` |
 
 #### Return Value
 
 `<class 'crypto.transactions.serializer.Serializer'>`
 
-### `serialize`
+### `serialize()`
 
 ```python
-def serialize(self, skip_signature=True, skip_second_signature=True, skip_multi_signature=True, raw=False):
+def serialize(
+    self,
+    skip_signature=True,
+    skip_second_signature=True,
+    skip_multi_signature=True,
+    raw=False,
+):
 ```
 
-Perform AIP11 compliant serialization
+Perform AIP11 compliant serialization. The vendor field is taken from `vendorField`, or from `vendorFieldHex` when `vendorField` is not set.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| bool | skip_signature | No | Should we skip the serialization of the signature |
-| bool | skip_second_signature | No | Should we skip the serialization of the second signature |
-| bool | skip_multi_signature | No | Should we skip the serialization of multiple signatures |
-| bool | raw | No | Raw output |
+| bool | skip_signature | No | Skip the signature |
+| bool | skip_second_signature | No | Skip the second signature |
+| bool | skip_multi_signature | No | Skip the multi signatures |
+| bool | raw | No | Return the serialized transaction as `bytes` instead of a hex string |
 
 #### Return Value
 
-`<class 'str'>`
+`<class 'str'>`, or `<class 'bytes'>` when `raw` is `True`
 
-### `_handle_transaction_type`
+## crypto.transactions.serializers
+
+Each transaction type has its own serializer, which `Serializer` uses to write the type specific data of a transaction. Each serializer extends `crypto.transactions.serializers.base.BaseSerializer` and implements `serialize()`, which returns the bytes that were passed to it with the serialized data appended.
 
 ```python
-def _handle_transaction_type(self, bytes_data):
+def __init__(self, transaction, bytes_data=bytes()):
 ```
-
-Handle the serialization of transaction data
-
-#### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| bytes | bytes_data | Yes | ... |
+| dict | transaction | Yes | Transaction data |
+| bytes | bytes_data | No | Bytes that were already serialized |
 
-#### Return Value
+| Transaction type | Serializer |
+| :--- | :--- |
+| Transfer | `crypto.transactions.serializers.transfer.TransferSerializer` |
+| Second Signature Registration | `crypto.transactions.serializers.second_signature_registration.SecondSignatureRegistrationSerializer` |
+| Delegate Registration | `crypto.transactions.serializers.delegate_registration.DelegateRegistrationSerializer` |
+| Vote | `crypto.transactions.serializers.vote.VoteSerializer` |
+| Multi Signature Registration | `crypto.transactions.serializers.multi_signature_registration.MultiSignatureSerializer` |
+| IPFS | `crypto.transactions.serializers.ipfs.IPFSSerializer` |
+| Multi Payment | `crypto.transactions.serializers.multi_payment.MultiPaymentSerializer` |
+| Delegate Resignation | `crypto.transactions.serializers.delegate_resignation.DelegateResignationSerializer` |
 
-`<class 'bytes'>`
+## crypto.transactions.transaction.Transaction
 
-### `_handle_signature`
-
-```python
-def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
-```
-
-Handle the serialization of "signatures" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| bytes | bytes_data | Yes | ... |
-| bool | skip_signature | Yes | Should we skip the serialization of the signature |
-| bool | skip_second_signature | Yes | Should we skip the serialization of the second signature |
-| bool | skip_multi_signature | Yes | Should we skip the serialization of multiple signatures |
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.transactions.transaction
-
-### `__init__`
+### `__init__()`
 
 ```python
 def __init__(self, *args, **kwargs):
 ```
 
-Create a new transaction instance
+Create a new transaction. Keyword arguments set the matching attributes of the transaction, such as `type`, `amount`, `fee`, `nonce`, `recipientId`, `senderPublicKey`, `signature`, `vendorField` or `vendorFieldHex`. Other attributes default to `None`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| any | \*args | No | ... |
-| any | \*\*kwargs | No | ... |
+| any | \*\*kwargs | No | Transaction attributes |
 
 #### Return Value
 
 `<class 'crypto.transactions.transaction.Transaction'>`
 
-### `get_id`
+### `get_id()`
 
 ```python
 def get_id(self):
 ```
 
-Convert the byte representation to a unique identifier
+Get the id of the transaction, which is the SHA256 hash of the transaction including all of its signatures.
 
 #### Return Value
 
 `<class 'str'>`
 
-### `to_dict`
+### `to_dict()`
 
 ```python
 def to_dict(self):
 ```
 
-Convert the transaction to its dictionary representation.
+Convert the transaction to its dictionary representation. Only attributes that are set are included.
 
 #### Return Value
 
 `<class 'dict'>`
 
-### `to_json`
+### `to_json()`
 
 ```python
 def to_json(self):
 ```
 
-Convert the transaction to its JSON representation
+Convert the transaction to its JSON representation.
 
 #### Return Value
 
-`<class 'dict'>`
+`<class 'str'>`
 
-### `to_bytes`
+### `to_bytes()`
 
 ```python
 def to_bytes(self, skip_signature=True, skip_second_signature=True, skip_multi_signature=True):
 ```
 
-Convert the transaction to its byte representation
+Convert the transaction to its byte representation.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| bool | skip_signature | Yes | Skip first signature |
-| bool | skip_second_signature | Yes | Skip second signature |
-| bool | skip_multi_signature | Yes | Skip multi signatures |
+| bool | skip_signature | No | Skip the signature |
+| bool | skip_second_signature | No | Skip the second signature |
+| bool | skip_multi_signature | No | Skip the multi signatures |
 
 #### Return Value
 
 `<class 'bytes'>`
 
-### `parse_signatures`
+### `parse_signatures()`
 
 ```python
 def parse_signatures(self, serialized, start_offset):
 ```
 
-Parse the signature, second signature and multi signatures
+Parse the signature, second signature and multi signatures of a serialized transaction and set them on the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | serialized | Yes | Serialized |
-| int | start_offset | Yes | Offset |
+| str | serialized | Yes | Serialized transaction in hex format |
+| int | start_offset | Yes | Offset of the signature, in hex characters |
 
 #### Return Value
 
 `<class 'NoneType'>`
 
-### `serialize`
+### `serialize()`
 
 ```python
 def serialize(self, skip_signature=True, skip_second_signature=True, skip_multi_signature=True):
 ```
 
-Perform AIP11 compliant serialization
+Perform AIP11 compliant serialization.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| bool | skip_signature | Yes | Skip first signature |
-| bool | skip_second_signature | Yes | Skip second signature |
-| bool | skip_multi_signature | Yes | Skip multi signatures |
+| bool | skip_signature | No | Skip the signature |
+| bool | skip_second_signature | No | Skip the second signature |
+| bool | skip_multi_signature | No | Skip the multi signatures |
 
 #### Return Value
 
 `<class 'str'>`
 
-### `deserialize`
+### `deserialize()`
 
 ```python
 def deserialize(self, serialized):
 ```
 
-Perform AIP11 compliant deserialization
+Perform AIP11 compliant deserialization. Returns a new transaction and does not change the transaction it is called on.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | serialized | Yes | Serialized |
+| str | serialized | Yes | Serialized transaction in hex format |
 
 #### Return Value
 
-`<class 'str'>`
+`<class 'crypto.transactions.transaction.Transaction'>`
 
-### `verify_schnorr`
+### `verify_schnorr()`
 
 ```python
 def verify_schnorr(self):
 ```
 
-Verify the transaction. Method will raise an exception if invalid, if it's valid it will returns True
+Verify the signature of the transaction. Raises an `ArkInvalidTransaction` exception if the signature is invalid.
 
 #### Return Value
 
 `<class 'bool'>`
 
-### `verify_schnorr_multisig`
+### `verify_schnorr_secondsig()`
+
+```python
+def verify_schnorr_secondsig(self, secondPublicKey):
+```
+
+Verify the second signature of the transaction. Raises an `ArkInvalidTransaction` exception if the second signature is invalid.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| str | secondPublicKey | Yes | Second public key of the sender in hex format |
+
+#### Return Value
+
+`<class 'bool'>`
+
+### `verify_schnorr_multisig()`
 
 ```python
 def verify_schnorr_multisig(self):
 ```
 
-Verify the multisignatures transaction. Method will raise an exception if invalid, it will returns True
+Verify the signature of a transaction that includes multi signatures. Raises an `ArkInvalidTransaction` exception if the signature is invalid.
 
 #### Return Value
 
 `<class 'bool'>`
 
-### `_handle_transaction_type`
+## crypto.utils.message.Message
+
+### `__init__()`
 
 ```python
-def _handle_transaction_type(self, bytes_data):
+def __init__(self, **kwargs):
 ```
 
-Handle each transaction type differently
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| bytes | bytes_data | Yes | Input the bytes data to which you want to append new bytes |
-
-#### Return Value
-
-`<class 'bytes'>`
-
-### `_handle_signature`
-
-```python
-def _handle_signature(self, bytes_data, skip_signature, skip_second_signature, skip_multi_signature):
-```
-
-Handle the serialization of "signatures" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| bytes | bytes_data | Yes | Input the bytes data to which you want to append new bytes from signature |
-| bool | skip_signature | Yes | Skip first signature |
-| bool | skip_second_signature | Yes | Skip second signature |
-| bool | skip_multi_signature | Yes | Skip multi signatures |
-
-#### Return Value
-
-`<class 'bytes'>`
-
-## crypto.utils.message
-
-### `__init__`
-
-```python
-def __init__(self, message, signature, public_key):
-```
-
-Create a new message instance
+Create a new message. Raises a `TypeError` for any other keyword argument.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | str | message | Yes | Message |
-| str | signature | Yes | Signature |
-| str | public_key | Yes | Public key |
+| str | signature | Yes | Signature in hex format |
+| str | publicKey | Yes | Public key of the signer in hex format. `publickey` is accepted as well |
 
 #### Return Value
 
 `<class 'crypto.utils.message.Message'>`
 
-### `sign`
+### `sign()`
 
 ```python
+@classmethod
 def sign(cls, message, passphrase):
 ```
 
-Sign a message using the given passphrase
+Sign a message with the private key of a passphrase, using ECDSA.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| str | message | Yes | Message |
-| str | passphrase | Yes | Passphrase |
+| str, bytes | message | Yes | Message |
+| str, bytes | passphrase | Yes | Passphrase |
 
 #### Return Value
 
 `<class 'crypto.utils.message.Message'>`
 
-### `verify`
+### `verify()`
 
 ```python
 def verify(self):
 ```
 
-Verify the message contents
+Verify the signature of the message.
 
 #### Return Value
 
 `<class 'bool'>`
 
-### `to_dict`
+### `to_dict()`
 
 ```python
 def to_dict(self):
 ```
 
-Convert the message to its dictionary representation
+Convert the message to its dictionary representation, with the `publicKey` (or `publickey`), `signature` and `message` keys.
 
 #### Return Value
 
 `<class 'dict'>`
 
-### `to_json`
+### `to_json()`
 
 ```python
 def to_json(self):
 ```
 
-Convert the message to its JSON representation
+Convert the message to its JSON representation.
 
 #### Return Value
 
-`<class 'dict'>`
+`<class 'str'>`
 
 ## crypto.utils.slot
 
-### `get_time`
+### `get_time()`
 
 ```python
 def get_time():
 ```
 
-Get the time diff between now and network start
+Get the number of seconds between the epoch of the selected network and now.
 
 #### Return Value
 
 `<class 'int'>`
 
-### `get_epoch`
+### `get_epoch()`
 
 ```python
 def get_epoch():
 ```
 
-Get the network start epoch
+Get the epoch of the selected network.
 
 #### Return Value
 
-`<class 'datetime'>`
+`<class 'datetime.datetime'>`

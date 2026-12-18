@@ -4,7 +4,25 @@ title: API Documentation
 
 # API Documentation
 
+All examples import the package as `crypto`:
+
+```go
+import "github.com/arkEcosystem/go-crypto/v3/crypto"
+```
+
+<x-alert type="info">
+Functions that take hex strings, such as `PrivateKeyFromHex()`, `PublicKeyFromHex()` and `DeserializeTransaction()`, decode them with `HexDecode()`, which stops the program with `log.Fatal` if a string is not valid hex. Validate hex strings from untrusted sources before passing them on.
+</x-alert>
+
 ## crypto.configuration
+
+The package uses the Devnet network until another network is set with `SetNetwork()`. The available networks are `NETWORKS_MAINNET`, `NETWORKS_DEVNET` and `NETWORKS_TESTNET`.
+
+Transactions are signed with Schnorr signatures by default. To sign with ECDSA instead, set `CONFIG_SIGNATURE_TYPE` to `SIGNATURE_TYPE_ECDSA`:
+
+```go
+crypto.CONFIG_SIGNATURE_TYPE = crypto.SIGNATURE_TYPE_ECDSA
+```
 
 ### `SetNetwork()`
 
@@ -12,13 +30,13 @@ title: API Documentation
 func SetNetwork(network *Network)
 ```
 
-Set what network you want to use in the crypto library
+Set the network to use in the crypto package.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*Network | network | Yes | Testnet, Devnet, Mainnet |
+| \*Network | network | Yes | `NETWORKS_MAINNET`, `NETWORKS_DEVNET` or `NETWORKS_TESTNET` |
 
 ### `GetNetwork()`
 
@@ -26,7 +44,7 @@ Set what network you want to use in the crypto library
 func GetNetwork() *Network
 ```
 
-Get settings for a selected network, default network is devnet
+Get the configured network. Returns `NETWORKS_DEVNET` when no network is set.
 
 #### Return Value
 
@@ -35,16 +53,16 @@ Get settings for a selected network, default network is devnet
 ### `GetFee()`
 
 ```go
-func GetFee(transactionType byte) FlexToshi
+func GetFee(transactionType uint16) FlexToshi
 ```
 
-Get a fee for a given transaction type
+Get the configured fee of the given transaction type.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| byte | transactionType | Yes | Transaction type for which we wish to get a fee |
+| uint16 | transactionType | Yes | Transaction type, such as `TRANSACTION_TYPES.Transfer` |
 
 #### Return Value
 
@@ -53,17 +71,17 @@ Get a fee for a given transaction type
 ### `SetFee()`
 
 ```go
-func SetFee(transactionType byte, value FlexToshi)
+func SetFee(transactionType uint16, value FlexToshi)
 ```
 
-Set a fee
+Set the fee of the given transaction type. The builders use this fee for transactions that do not set a `Fee`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| byte | transactionType | Yes | Transaction_type for which we wish to set a fee |
-| FlexToshi | value | Yes | Fee for a given transaction type |
+| uint16 | transactionType | Yes | Transaction type, such as `TRANSACTION_TYPES.Transfer` |
+| FlexToshi | value | Yes | Fee in arktoshi |
 
 ## crypto.address
 
@@ -73,7 +91,7 @@ Set a fee
 func AddressFromPassphrase(passphrase string) (string, error)
 ```
 
-Derive the address from the given passphrase.
+Derive the address of the given passphrase on the configured network.
 
 #### Parameters
 
@@ -85,31 +103,13 @@ Derive the address from the given passphrase.
 
 `(string, error)`
 
-### `AddressToBytes()`
-
-```go
-func AddressToBytes(address string) ([]byte, error)
-```
-
-Derive the given address to its bytes representation.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| string | address | Yes | address |
-
-#### Return Value
-
-`([]byte, error)`
-
-### `validate()`
+### `ValidateAddress()`
 
 ```go
 func ValidateAddress(address string) (bool, error)
 ```
 
-Validate the given address.
+Validate the given address. Returns an error if the address is not valid Base58Check or does not belong to the configured network.
 
 #### Parameters
 
@@ -123,13 +123,15 @@ Validate the given address.
 
 ## crypto.private_key
 
+`PrivateKey` embeds a `*secp256k1.PrivateKey` from `github.com/decred/dcrd/dcrec/secp256k1/v4` and holds its `PublicKey`.
+
 ### `PrivateKeyFromPassphrase()`
 
 ```go
 func PrivateKeyFromPassphrase(passphrase string) (*PrivateKey, error)
 ```
 
-Derive the private key for the given passphrase.
+Derive the private key of the given passphrase.
 
 #### Parameters
 
@@ -139,7 +141,7 @@ Derive the private key for the given passphrase.
 
 #### Return Value
 
-`*PrivateKey, error`
+`(*PrivateKey, error)`
 
 ### `PrivateKeyFromHex()`
 
@@ -147,17 +149,17 @@ Derive the private key for the given passphrase.
 func PrivateKeyFromHex(privateKeyHex string) (*PrivateKey, error)
 ```
 
-Create a private key instance from a hex string.
+Create a private key from a hex string.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| string | privateKeyHex | Yes | Private key |
+| string | privateKeyHex | Yes | Private key as hex |
 
 #### Return Value
 
-`*PrivateKey, error`
+`(*PrivateKey, error)`
 
 ### `PrivateKeyFromBytes()`
 
@@ -165,13 +167,13 @@ Create a private key instance from a hex string.
 func PrivateKeyFromBytes(bytes []byte) *PrivateKey
 ```
 
-Create a private key instance from a bytes string.
+Create a private key from bytes.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \[\]byte | bytes | Yes | Bytes string |
+| \[\]byte | bytes | Yes | Private key bytes |
 
 #### Return Value
 
@@ -183,13 +185,7 @@ Create a private key instance from a bytes string.
 func (privateKey *PrivateKey) ToHex() string
 ```
 
-Convert a private key instance to a hex string.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*PrivateKey | bytes | Yes | Private key |
+Convert the private key to a hex string.
 
 #### Return Value
 
@@ -201,13 +197,7 @@ Convert a private key instance to a hex string.
 func (privateKey *PrivateKey) ToAddress() string
 ```
 
-Create a private key instance to a address.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*PrivateKey | bytes | Yes | Private key |
+Derive the address of the private key.
 
 #### Return Value
 
@@ -219,13 +209,7 @@ Create a private key instance to a address.
 func (privateKey *PrivateKey) ToWif() string
 ```
 
-Create a private key instance to a WIF string.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*PrivateKey | bytes | Yes | Private key |
+Convert the private key to WIF.
 
 #### Return Value
 
@@ -237,38 +221,57 @@ Create a private key instance to a WIF string.
 func (privateKey *PrivateKey) Sign(hash []byte) ([]byte, error)
 ```
 
-Sign the private key.
+Sign the given hash with the signature type set in `CONFIG_SIGNATURE_TYPE`, which is Schnorr by default.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \[\]byte | hash | Yes | Private key |
+| \[\]byte | hash | Yes | Hash to sign |
 
 #### Return Value
 
-`[]byte, error`
+`([]byte, error)`
 
-### `Verify()`
+### `SignECDSA()`
 
 ```go
-func (publicKey *PublicKey) Verify(signature []byte, data []byte) (bool, error)
+func (privateKey *PrivateKey) SignECDSA(hash []byte) ([]byte, error)
 ```
 
-Verify the private key.
+Sign the given hash with ECDSA. Returns a DER encoded signature.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \[\]byte | signature | Yes | Signature |
-| \[\]byte | data | Yes | Private key |
+| \[\]byte | hash | Yes | Hash to sign |
 
 #### Return Value
 
-`bool, error`
+`([]byte, error)`
+
+### `SignSchnorr()`
+
+```go
+func (privateKey *PrivateKey) SignSchnorr(hash []byte) ([]byte, error)
+```
+
+Sign the given hash with Schnorr. Returns a 64 byte signature.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \[\]byte | hash | Yes | 32 byte hash to sign |
+
+#### Return Value
+
+`([]byte, error)`
 
 ## crypto.public_key
+
+`PublicKey` embeds a `*secp256k1.PublicKey` from `github.com/decred/dcrd/dcrec/secp256k1/v4` and holds the `Network` that was configured when the key was created. Its address is derived for that network.
 
 ### `PublicKeyFromPassphrase()`
 
@@ -276,7 +279,7 @@ Verify the private key.
 func PublicKeyFromPassphrase(passphrase string) (*PublicKey, error)
 ```
 
-Derive the public from the given passphrase.
+Derive the public key of the given passphrase.
 
 #### Parameters
 
@@ -286,7 +289,7 @@ Derive the public from the given passphrase.
 
 #### Return Value
 
-`*PublicKey, error`
+`(*PublicKey, error)`
 
 ### `PublicKeyFromHex()`
 
@@ -294,17 +297,17 @@ Derive the public from the given passphrase.
 func PublicKeyFromHex(publicKeyHex string) (*PublicKey, error)
 ```
 
-Create a public key instance from a hex string.
+Create a public key from a hex string. Returns an error if the bytes are not a valid public key.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| string | publicKeyHex | Yes | Hex string |
+| string | publicKeyHex | Yes | Public key as hex |
 
 #### Return Value
 
-`*PublicKey, error`
+`(*PublicKey, error)`
 
 ### `PublicKeyFromBytes()`
 
@@ -312,17 +315,17 @@ Create a public key instance from a hex string.
 func PublicKeyFromBytes(bytes []byte) (*PublicKey, error)
 ```
 
-Create a public key instance from a bytes string.
+Create a public key from bytes, in compressed or uncompressed format. Returns an error if the bytes are not a valid public key.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \[\]byte | bytes | Yes | Bytes string |
+| \[\]byte | bytes | Yes | Public key bytes |
 
 #### Return Value
 
-`*PublicKey, error`
+`(*PublicKey, error)`
 
 ### `ToHex()`
 
@@ -330,13 +333,7 @@ Create a public key instance from a bytes string.
 func (publicKey *PublicKey) ToHex() string
 ```
 
-Convert a public key instance to a hex string.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*PublicKey | publicKey | Yes | Public key |
+Convert the public key to a hex string.
 
 #### Return Value
 
@@ -348,57 +345,132 @@ Convert a public key instance to a hex string.
 func (publicKey *PublicKey) ToAddress() string
 ```
 
-Convert a public key instance to a valid address.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*PublicKey | publicKey | Yes | Public key |
+Derive the address of the public key.
 
 #### Return Value
 
 `string`
 
-## crypto.builder
-
-### `buildSignedTransaction()`
+### `Serialize()`
 
 ```go
-func buildSignedTransaction(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
+func (publicKey *PublicKey) Serialize() []byte
 ```
 
-Builds a transaction for a signed transaction.
+Serialize the public key, in the format it was created from. Public keys derived from a passphrase or private key are compressed.
+
+#### Return Value
+
+`[]byte`
+
+### `AddressBytes()`
+
+```go
+func (publicKey *PublicKey) AddressBytes() []byte
+```
+
+Get the RIPEMD160 hash of the serialized public key, which the address is derived from.
+
+#### Return Value
+
+`[]byte`
+
+### `Verify()`
+
+```go
+func (publicKey *PublicKey) Verify(signature []byte, data []byte) (bool, error)
+```
+
+Verify a signature of the given hash. Verifies a Schnorr signature or an ECDSA signature depending on the length of the signature.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*Transaction | transaction | Yes | Transaction |
+| \[\]byte | signature | Yes | Signature |
+| \[\]byte | data | Yes | Hash that was signed |
+
+#### Return Value
+
+`(bool, error)`
+
+### `VerifyECDSA()`
+
+```go
+func (publicKey *PublicKey) VerifyECDSA(signature []byte, data []byte) (bool, error)
+```
+
+Verify an ECDSA signature of the given hash. Returns an error if the signature is not strictly DER encoded.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \[\]byte | signature | Yes | DER encoded signature |
+| \[\]byte | data | Yes | Hash that was signed |
+
+#### Return Value
+
+`(bool, error)`
+
+### `VerifySchnorr()`
+
+```go
+func (publicKey *PublicKey) VerifySchnorr(signature []byte, hash []byte) (bool, error)
+```
+
+Verify a Schnorr signature of the given hash. Returns an error if the verification fails.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \[\]byte | signature | Yes | 64 byte signature |
+| \[\]byte | hash | Yes | 32 byte hash that was signed |
+
+#### Return Value
+
+`(bool, error)`
+
+## crypto.builder
+
+The builders set the common fields of the given transaction, sign it and set its `Id`. To learn more about how sequential nonces work go to the following link: [Understanding Transaction Nonce](/docs/core/transactions/nonce)
+
+### `BuildTransfer()`
+
+```go
+func BuildTransfer(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
+```
+
+Build and sign a transfer. The transaction must set `Amount`, `Nonce` and `RecipientId`, and can set `Expiration` and `VendorField`. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \*Transaction | transaction | Yes | Transaction to build |
 | string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
 `*Transaction`
 
-### `BuildTransfer()`
+### `BuildTransferMultiSignature()`
 
 ```go
-func BuildTransfer(recipient string, amount FlexToshi, vendorField string, passphrase string, secondPassphrase string) *Transaction
+func BuildTransferMultiSignature(transaction *Transaction, signerIndex int, passphrase string) *Transaction
 ```
 
-Builds a transaction for a transfer.
+Build a transfer of a multi-signature wallet and add the signature of one participant to its `Signatures`. Call it once for each participant. The transaction must set `Amount`, `Nonce`, `RecipientId` and `SenderPublicKey`, and can set `Expiration` and `VendorField`. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| string | recipient | Yes | Recipient identifier |
-| FlexToshi | amount | Yes | Transaction amount |
-| string | vendorField | Yes | Transaction vendorfield |
-| string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| \*Transaction | transaction | Yes | Transaction to build |
+| int | signerIndex | Yes | Index of the public key of the participant in the multi-signature registration |
+| string | passphrase | Yes | Passphrase of the participant |
 
 #### Return Value
 
@@ -407,17 +479,18 @@ Builds a transaction for a transfer.
 ### `BuildSecondSignatureRegistration()`
 
 ```go
-func BuildSecondSignatureRegistration(passphrase string, secondPassphrase string) *Transaction
+func BuildSecondSignatureRegistration(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Builds a transaction for a second signature registration.
+Build and sign a second signature registration. The transaction must set `Nonce`. The builder sets the asset to the public key of the second passphrase. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
+| \*Transaction | transaction | Yes | Transaction to build |
 | string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| string | secondPassphrase | Yes | Second passphrase to register |
 
 #### Return Value
 
@@ -426,18 +499,18 @@ Builds a transaction for a second signature registration.
 ### `BuildDelegateRegistration()`
 
 ```go
-func BuildDelegateRegistration(username string, passphrase string, secondPassphrase string) *Transaction
+func BuildDelegateRegistration(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Builds a transaction for a delegate registration.
+Build and sign a delegate registration. The transaction must set `Nonce` and `Asset.Delegate.Username`. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| string | username | Yes | Delegate username |
+| \*Transaction | transaction | Yes | Transaction to build |
 | string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
@@ -446,18 +519,18 @@ Builds a transaction for a delegate registration.
 ### `BuildVote()`
 
 ```go
-func BuildVote(vote, passphrase string, secondPassphrase string) *Transaction
+func BuildVote(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Builds a transaction for a vote registration.
+Build and sign a vote. The builder sets the `RecipientId` to the address of the sender. The transaction must set `Nonce` and `Asset.Votes`, which holds the public key of the delegate prefixed with `+` to vote or `-` to unvote. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| ? | vote | Yes | Vote |
+| \*Transaction | transaction | Yes | Transaction to build |
 | string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
@@ -466,120 +539,82 @@ Builds a transaction for a vote registration.
 ### `BuildMultiSignatureRegistration()`
 
 ```go
-func BuildMultiSignatureRegistration(min byte, lifetime byte, keysgroup []string, passphrase string, secondPassphrase string) *Transaction
+func BuildMultiSignatureRegistration(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Builds a transaction for a multi signature registration.
+Build and sign a multi-signature registration. The transaction must set `Nonce` and `Asset.MultiSignature`, which holds the minimum number of signatures as `Min` and the `PublicKeys` of the participants. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| byte | min | Yes | Transaction minimum required signatures |
-| byte | lifetime | Yes | Transaction lifetime |
-| \[\]string | keysgroup | Yes | Transaction keysgroup |
+| \*Transaction | transaction | Yes | Transaction to build |
 | string | passphrase | Yes | Passphrase |
-| string | secondPassphrase | Yes | Second passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
 `*Transaction`
 
-## crypto.serializer
-
-### `SerializeTransaction()`
+### `BuildIpfs()`
 
 ```go
-func SerializeTransaction(transaction *Transaction) []byte
+func BuildIpfs(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Handle the serialization of "transaction" data.
+Build and sign an IPFS transaction. The transaction must set `Nonce` and `Asset.Ipfs`, which holds the IPFS hash. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*Transaction | transaction | Yes | Transaction |
+| \*Transaction | transaction | Yes | Transaction to build |
+| string | passphrase | Yes | Passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
-`[]byte`
+`*Transaction`
 
-### `serializeHeader()`
+### `BuildMultiPayment()`
 
 ```go
-func serializeHeader(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
+func BuildMultiPayment(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Handle the serialization of "headers" data.
+Build and sign a multi-payment. The transaction must set `Nonce` and `Asset.Payments`, which holds the `Amount` and `RecipientId` of each payment. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
+| \*Transaction | transaction | Yes | Transaction to build |
+| string | passphrase | Yes | Passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
-`*bytes.Buffer`
+`*Transaction`
 
-### `serializeVendorField()`
+### `BuildDelegateResignation()`
 
 ```go
-func serializeVendorField(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
+func BuildDelegateResignation(transaction *Transaction, passphrase string, secondPassphrase string) *Transaction
 ```
 
-Handle the serialization of the vendorfield.
+Build and sign a delegate resignation. The transaction must set `Nonce`. The builder sets the `Type`, `TypeGroup` and `Version` of the transaction. It also sets the `Fee` to the configured fee, the `Network` to the configured network and the `Timestamp` to the current time, unless the transaction already sets them.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
+| \*Transaction | transaction | Yes | Transaction to build |
+| string | passphrase | Yes | Passphrase |
+| string | secondPassphrase | Yes | Second passphrase, or an empty string if the wallet has no second passphrase |
 
 #### Return Value
 
-`*bytes.Buffer`
-
-### `serializeTypeSpecific()`
-
-```go
-func serializeTypeSpecific(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the deserialization of "type" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeSignatures()`
-
-```go
-func serializeSignatures(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the deserialization of "signature" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
+`*Transaction`
 
 ## crypto.deserializer
 
@@ -589,426 +624,17 @@ Handle the deserialization of "signature" data.
 func DeserializeTransaction(serialized string) *Transaction
 ```
 
-Handle the deserialization of "transaction" data
+Deserialize a serialized (AIP11) version 2 transaction and compute its `Id`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| string | serialized | Yes | Serialized |
+| string | serialized | Yes | Serialized transaction as hex |
 
 #### Return Value
 
 `*Transaction`
-
-### `deserializeHeader()`
-
-```go
-func deserializeHeader(bytes []byte, transaction *Transaction) (int, *Transaction)
-```
-
-Handle the deserialization of "headers" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeTypeSpecific()`
-
-```go
-func deserializeTypeSpecific(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization for a given type of transaction.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeVersionOne()`
-
-```go
-func deserializeVersionOne(bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization for a version one transaction.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeTransfer()`
-
-```go
-func deserializeTransfer(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "transfer" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeSecondSignatureRegistration()`
-
-```go
-func deserializeSecondSignatureRegistration(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "second signature registration" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeDelegateRegistration()`
-
-```go
-func deserializeDelegateRegistration(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "delegate registration" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeVote()`
-
-```go
-func deserializeVote(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "vote" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeMultiSignatureRegistration()`
-
-```go
-func deserializeMultiSignatureRegistration(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "multi signature registration" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeIpfs()`
-
-```go
-func deserializeIpfs(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "ipfs" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeTimelockTransfer()`
-
-```go
-func deserializeTimelockTransfer(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "timelock transfer" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeMultiPayment()`
-
-```go
-func deserializeMultiPayment(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "multi payments" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `deserializeDelegateResignation()`
-
-```go
-func deserializeDelegateResignation(assetOffset int, bytes []byte, transaction *Transaction) *Transaction
-```
-
-Handle the deserialization of "delegate resignation" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-| \[\]byte | bytes | Yes | ... |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*Transaction`
-
-### `serializeTransfer()`
-
-```go
-func serializeTransfer(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "transfer" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeSecondSignatureRegistration()`
-
-```go
-func serializeSecondSignatureRegistration(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "second signature registration" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeDelegateRegistration()`
-
-```go
-func serializeDelegateRegistration(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "delegate registration" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeVote()`
-
-```go
-func serializeVote(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "vote" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeMultiSignatureRegistration()`
-
-```go
-func serializeMultiSignatureRegistration(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "multi signature registration" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeIpfs()`
-
-```go
-func serializeIpfs(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "ipfs" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeTimelockTransfer()`
-
-```go
-func serializeTimelockTransfer(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "timelock transfer" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeMultiPayment()`
-
-```go
-func serializeMultiPayment(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "multi payment" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
-
-### `serializeDelegateResignation()`
-
-```go
-func serializeDelegateResignation(buffer *bytes.Buffer, transaction *Transaction) *bytes.Buffer
-```
-
-Handle the serialization of "delegate resignation" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*bytes.Buffer | buffer | Yes | Buffer |
-| \*Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`*bytes.Buffer`
 
 ## crypto.transaction
 
@@ -1018,7 +644,7 @@ Handle the serialization of "delegate resignation" data.
 func (transaction *Transaction) GetId() string
 ```
 
-Convert the byte representation to a unique identifier.
+Compute the id of the transaction.
 
 #### Return Value
 
@@ -1030,7 +656,7 @@ Convert the byte representation to a unique identifier.
 func (transaction *Transaction) Sign(passphrase string)
 ```
 
-Sign the transaction using the given passphrase.
+Sign the transaction with the given passphrase and set its `SenderPublicKey` and `Signature`.
 
 #### Parameters
 
@@ -1044,7 +670,7 @@ Sign the transaction using the given passphrase.
 func (transaction *Transaction) SecondSign(passphrase string)
 ```
 
-Sign the transaction using the given second passphrase.
+Sign the transaction with the given second passphrase and set its `SecondSignature`.
 
 #### Parameters
 
@@ -1052,17 +678,56 @@ Sign the transaction using the given second passphrase.
 | :--- | :--- | :--- | :--- |
 | string | passphrase | Yes | Second passphrase |
 
+### `SignMulti()`
+
+```go
+func (transaction *Transaction) SignMulti(signerIndex int, passphrase string)
+```
+
+Sign the transaction as a participant of a multi-signature wallet and add the signature, prefixed with the index of the participant, to its `Signatures`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| int | signerIndex | Yes | Index of the public key of the participant in the multi-signature registration |
+| string | passphrase | Yes | Passphrase of the participant |
+
 ### `Verify()`
 
 ```go
-func (transaction *Transaction) Verify() (bool, error)
+func (transaction *Transaction) Verify(multiSignatureAsset ...*MultiSignatureRegistrationAsset) (bool, error)
 ```
 
-Verify the transaction.
+Verify the signature of the transaction. When a multi-signature asset with a `Min` above `0` is given, verifies the `Signatures` of the transaction with `VerifyMultiSignature()` instead.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \*MultiSignatureRegistrationAsset | multiSignatureAsset | No | Multi-signature registration of the sender |
 
 #### Return Value
 
-`bool, error`
+`(bool, error)`
+
+### `VerifyMultiSignature()`
+
+```go
+func (transaction *Transaction) VerifyMultiSignature(multiSignatureAsset *MultiSignatureRegistrationAsset) (bool, error)
+```
+
+Verify that at least `Min` of the `Signatures` of the transaction are valid signatures of the given participants.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \*MultiSignatureRegistrationAsset | multiSignatureAsset | Yes | Multi-signature registration of the sender |
+
+#### Return Value
+
+`(bool, error)`
 
 ### `SecondVerify()`
 
@@ -1070,7 +735,7 @@ Verify the transaction.
 func (transaction *Transaction) SecondVerify(secondPublicKey *PublicKey) (bool, error)
 ```
 
-Verify the transaction with a second public key.
+Verify the second signature of the transaction.
 
 #### Parameters
 
@@ -1085,16 +750,16 @@ Verify the transaction with a second public key.
 ### `ParseSignatures()`
 
 ```go
-func (transaction *Transaction) ParseSignatures(startOffset int) *Transaction
+func (transaction *Transaction) ParseSignatures(sigOffset int) *Transaction
 ```
 
-Parse the signature, second signature and multi signatures.
+Parse the signature, second signature and multi-signatures from the `Serialized` bytes of the transaction, starting at the given offset. Used by `DeserializeTransaction()`.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | startOffset | Yes | Offset |
+| int | sigOffset | Yes | Offset of the signatures in `Serialized` |
 
 #### Return Value
 
@@ -1106,7 +771,7 @@ Parse the signature, second signature and multi signatures.
 func (transaction *Transaction) ToMap() map[string]interface{}
 ```
 
-Convert the transaction to its map representation.
+Convert the transaction to a map, keyed by the names of the `Transaction` struct fields.
 
 #### Return Value
 
@@ -1118,42 +783,11 @@ Convert the transaction to its map representation.
 func (transaction *Transaction) ToJson() (string, error)
 ```
 
-Convert the transaction to its JSON representation.
+Convert the transaction to JSON.
 
 #### Return Value
 
-`string, error`
-
-### `ToBytes()`
-
-```go
-func (transaction *Transaction) ToBytes(skipSignature, skipSecondSignature bool) []byte
-```
-
-Convert the transaction to its byte representation.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| bool | skipSignature | No | Skip first signature |
-| bool | skipSecondSignature | No | Skip second signature |
-
-#### Return Value
-
-`[]byte`
-
-### `Serialize()`
-
-```go
-func (transaction *Transaction) Serialize() []byte
-```
-
-Perform AIP11 compliant serialization
-
-#### Return Value
-
-`[]byte`
+`(string, error)`
 
 ## crypto.message
 
@@ -1163,7 +797,7 @@ Perform AIP11 compliant serialization
 func SignMessage(message string, passphrase string) (*Message, error)
 ```
 
-Sign a message using the given passphrase.
+Sign the SHA256 hash of a message with the given passphrase, using the signature type set in `CONFIG_SIGNATURE_TYPE`.
 
 #### Parameters
 
@@ -1174,7 +808,7 @@ Sign a message using the given passphrase.
 
 #### Return Value
 
-`*Message, error`
+`(*Message, error)`
 
 ### `Verify()`
 
@@ -1182,17 +816,11 @@ Sign a message using the given passphrase.
 func (message *Message) Verify() (bool, error)
 ```
 
-Verify the message content.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*Message | message | Yes | Message |
+Verify the signature of the message against its public key.
 
 #### Return Value
 
-`bool, error`
+`(bool, error)`
 
 ### `ToMap()`
 
@@ -1200,13 +828,7 @@ Verify the message content.
 func (message *Message) ToMap() map[string]interface{}
 ```
 
-Convert the message to its map representation
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*Message | message | Yes | Message |
+Convert the message to a map, keyed by the names of the `Message` struct fields.
 
 #### Return Value
 
@@ -1218,17 +840,11 @@ Convert the message to its map representation
 func (message *Message) ToJson() (string, error)
 ```
 
-Convert the message to its JSON representation
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| \*Message | message | Yes | Message |
+Convert the message to JSON.
 
 #### Return Value
 
-`string`
+`(string, error)`
 
 ## crypto.slot
 
@@ -1238,7 +854,7 @@ Convert the message to its JSON representation
 func GetTime() int32
 ```
 
-Get the time diff between now and network start.
+Get the number of seconds since the epoch of the configured network.
 
 #### Return Value
 
@@ -1250,8 +866,46 @@ Get the time diff between now and network start.
 func GetEpoch() uint32
 ```
 
-Get the network start epoch.
+Get the seconds component of the epoch of the configured network. Use `GetNetwork().Epoch` to get the epoch itself.
 
 #### Return Value
 
 `uint32`
+
+## crypto.utils
+
+### `HexEncode()`
+
+```go
+func HexEncode(data []byte) string
+```
+
+Encode bytes as a hex string.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| \[\]byte | data | Yes | Bytes |
+
+#### Return Value
+
+`string`
+
+### `HexDecode()`
+
+```go
+func HexDecode(data string) []byte
+```
+
+Decode a hex string to bytes. Stops the program with `log.Fatal` if the string is not valid hex.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| string | data | Yes | Hex string |
+
+#### Return Value
+
+`[]byte`

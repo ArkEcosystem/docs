@@ -4,6 +4,33 @@ title: API Documentation
 
 # API Documentation
 
+All examples import the package as `ark`:
+
+```go
+import ark "github.com/arkEcosystem/go-client/v3/client"
+```
+
+Every service method takes a `context.Context` and returns the decoded response, the raw `*http.Response` and an `error`. When the request or decoding the response fails, the decoded response is `nil`.
+
+## Pagination
+
+Methods that return a list take a `*Pagination` with the page to request and the number of results per page:
+
+```go
+type Pagination struct {
+    Page  int `url:"page"`
+    Limit int `url:"limit"`
+}
+```
+
+A `Page` of `0` is sent as page `1`. Both fields are always sent as query parameters, so set `Limit` to the number of results you want.
+
+<x-alert type="info">
+Always pass a `*Pagination` to these methods, such as `&ark.Pagination{Limit: 100}`. Passing `nil` is not supported.
+</x-alert>
+
+Responses that contain a list also contain a `Meta` field with the `Count`, `PageCount` and `TotalCount` of the results, and the `Self`, `First`, `Last`, `Next` and `Previous` page urls.
+
 ## client
 
 ### `NewClient()`
@@ -12,19 +39,64 @@ title: API Documentation
 func NewClient(httpClient *http.Client) *Client
 ```
 
-Create a new Connection class instance.
+Create a new client. The client sends its requests to `https://dwallets.ark.io/api/` by default, set its `BaseURL` field to use another node.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| \*http.Client | httpClient | Yes | Client |
+| \*http.Client | httpClient | No | HTTP client used to send requests, defaults to `http.DefaultClient` when `nil` |
 
 #### Return Value
 
 `*Client`
 
-## client.blocks
+### `Client`
+
+```go
+type Client struct {
+    BaseURL *url.URL
+
+    Blocks       *BlocksService
+    Delegates    *DelegatesService
+    Locks        *LocksService
+    Node         *NodeService
+    Peers        *PeersService
+    Rounds       *RoundsService
+    Transactions *TransactionsService
+    Votes        *VotesService
+    Wallets      *WalletsService
+}
+```
+
+The API url of the node is set through `BaseURL`, which must end with a trailing slash, such as `http://127.0.0.1:4003/api/`. Requests fail with an error otherwise. Each API resource is available as a service on the client.
+
+### `SendRequest()`
+
+```go
+func (c *Client) SendRequest(ctx context.Context, method string, urlStr string, queryString interface{}, body interface{}, model interface{}) (*http.Response, error)
+```
+
+Send a request to the node and decode the JSON response into `model`. The service methods use this method, so you only need it for endpoints that the client does not implement. Errors from the HTTP client, including `*url.Error` values, are returned as they are. When the context is done, its error is returned instead.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | method | Yes | HTTP method, such as `GET` or `POST` |
+| string | urlStr | Yes | Endpoint, relative to `BaseURL`, such as `blocks` |
+| interface{} | queryString | No | Query parameters, encoded with their `url` struct tags |
+| interface{} | body | No | Request body, encoded as JSON for `POST` requests |
+| interface{} | model | Yes | Pointer to decode the JSON response into, or an `io.Writer` to copy the response body to |
+
+#### Return Value
+
+`(*http.Response, error)`
+
+## client.Blocks
+
+Access the blocks service through `Client.Blocks`.
 
 ### `List()`
 
@@ -39,72 +111,90 @@ Get all blocks.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*Blocks, *http.Response, error`
+`(*Blocks, *http.Response, error)`
 
 ### `Get()`
 
 ```go
-func (s *BlocksService) Get(ctx context.Context, id int) (*GetBlock, *http.Response, error)
+func (s *BlocksService) Get(ctx context.Context, id int64) (*GetBlock, *http.Response, error)
 ```
 
-Get a block by the given id.
+Get a block by the given height.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| int | id | Yes | Block ID |
+| int64 | id | Yes | Block height |
 
 #### Return Value
 
-`*GetBlock, *http.Response, error`
+`(*GetBlock, *http.Response, error)`
+
+### `First()`
+
+```go
+func (s *BlocksService) First(ctx context.Context) (*GetBlock, *http.Response, error)
+```
+
+Get the first block of the blockchain.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+
+#### Return Value
+
+`(*GetBlock, *http.Response, error)`
+
+### `Last()`
+
+```go
+func (s *BlocksService) Last(ctx context.Context) (*GetBlock, *http.Response, error)
+```
+
+Get the last block of the blockchain.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+
+#### Return Value
+
+`(*GetBlock, *http.Response, error)`
 
 ### `Transactions()`
 
 ```go
-func (s *BlocksService) Transactions(ctx context.Context, id int, query *Pagination) (*GetBlockTransactions, *http.Response, error)
+func (s *BlocksService) Transactions(ctx context.Context, id int64, query *Pagination) (*GetBlockTransactions, *http.Response, error)
 ```
 
-Get all transactions by the given block.
+Get all transactions of the given block.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| int | id | Yes | Block ID |
-| \*Pagination | query | No | Query parameters |
+| int64 | id | Yes | Block height |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*GetBlockTransactions, *http.Response, error`
+`(*GetBlockTransactions, *http.Response, error)`
 
-### `Search()`
+## client.Delegates
 
-```go
-func (s *BlocksService) Search(ctx context.Context, query *Pagination, body *BlocksSearchRequest) (*Blocks, *http.Response, error)
-```
-
-Filter all blocks by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
-| \*BlocksSearchRequest | body | No | Search parameters |
-
-#### Return Value
-
-`*Blocks, *http.Response, error`
-
-## client.delegates
+Access the delegates service through `Client.Delegates`.
 
 ### `List()`
 
@@ -119,7 +209,7 @@ Get all delegates.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
@@ -131,14 +221,14 @@ Get all delegates.
 func (s *DelegatesService) Get(ctx context.Context, id string) (*GetDelegate, *http.Response, error)
 ```
 
-Get a delegate by the given id.
+Get a delegate by the given identifier.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | ... |
-| string | id | Yes | ... |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Delegate username, address or public key |
 
 #### Return Value
 
@@ -150,15 +240,15 @@ Get a delegate by the given id.
 func (s *DelegatesService) Blocks(ctx context.Context, id string, query *Pagination) (*GetDelegateBlocks, *http.Response, error)
 ```
 
-Get all blocks for the given delegate.
+Get all blocks forged by the given delegate.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| string | id | Yes | Delegate identifier |
-| \*Pagination | query | No | Query parameters |
+| string | id | Yes | Delegate username, address or public key |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
@@ -170,39 +260,85 @@ Get all blocks for the given delegate.
 func (s *DelegatesService) Voters(ctx context.Context, id string, query *Pagination) (*GetDelegateVoters, *http.Response, error)
 ```
 
-Get all voters for the given delegate.
+Get all voters of the given delegate.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| string | id | Yes | Delegate identifier |
-| \*Pagination | query | No | Query parameters |
+| string | id | Yes | Delegate username, address or public key |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
 `(*GetDelegateVoters, *http.Response, error)`
 
-## client.node
+## client.Locks
 
-### `Configuration()`
+Access the locks service through `Client.Locks`.
+
+### `List()`
 
 ```go
-func (s *NodeService) Configuration(ctx context.Context) (*GetNodeConfiguration, *http.Response, error)
+func (s *LocksService) List(ctx context.Context, query *Pagination) (*Locks, *http.Response, error)
 ```
 
-Get the node configuration.
+Get all locks.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*GetNodeConfiguration, *http.Response, error`
+`(*Locks, *http.Response, error)`
+
+### `Get()`
+
+```go
+func (s *LocksService) Get(ctx context.Context, id string) (*GetLock, *http.Response, error)
+```
+
+Get a lock by the given id.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Lock ID |
+
+#### Return Value
+
+`(*GetLock, *http.Response, error)`
+
+### `Unlocked()`
+
+```go
+func (s *LocksService) Unlocked(ctx context.Context, query *Pagination, body *LocksUnlockedRequest) (*Transactions, *http.Response, error)
+```
+
+Get the transactions that unlocked the given locks.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+| \*LocksUnlockedRequest | body | Yes | Lock IDs, set through its `Ids` field |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`
+
+## client.Node
+
+Access the node service through `Client.Node`.
 
 ### `Status()`
 
@@ -220,7 +356,7 @@ Get the node status.
 
 #### Return Value
 
-`*GetNodeStatus, *http.Response, error`
+`(*GetNodeStatus, *http.Response, error)`
 
 ### `Syncing()`
 
@@ -238,9 +374,48 @@ Get the node syncing status.
 
 #### Return Value
 
-`*GetNodeSyncing, *http.Response, error`
+`(*GetNodeSyncing, *http.Response, error)`
 
-## client.peers
+### `Configuration()`
+
+```go
+func (s *NodeService) Configuration(ctx context.Context) (*GetNodeConfiguration, *http.Response, error)
+```
+
+Get the node configuration.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+
+#### Return Value
+
+`(*GetNodeConfiguration, *http.Response, error)`
+
+### `Fees()`
+
+```go
+func (s *NodeService) Fees(ctx context.Context, days int) (*GetNodeFees, *http.Response, error)
+```
+
+Get the fee statistics of the node for the given number of days.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| int | days | Yes | Number of days to include in the statistics |
+
+#### Return Value
+
+`(*GetNodeFees, *http.Response, error)`
+
+## client.Peers
+
+Access the peers service through `Client.Peers`.
 
 ### `List()`
 
@@ -255,7 +430,7 @@ Get all peers.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
@@ -280,25 +455,70 @@ Get a peer by the given IP address.
 
 `(*GetPeer, *http.Response, error)`
 
-## client.transactions
+## client.Rounds
 
-### `Create()`
+Access the rounds service through `Client.Rounds`.
+
+### `Delegates()`
 
 ```go
-func (s *TransactionsService) Create(ctx context.Context, body *CreateTransactionRequest) (*CreateTransaction, *http.Response, error)
+func (s *RoundsService) Delegates(ctx context.Context, id int64) (*GetDelegates, *http.Response, error)
 ```
 
-Create a new transaction.
+Get the delegates of the given round.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| object\[\] | payload | Yes | Transaction to broadcast |
+| context.Context | ctx | Yes | Context |
+| int64 | id | Yes | Round number |
 
 #### Return Value
 
-`*CreateTransaction, *http.Response, error`
+`(*GetDelegates, *http.Response, error)`
+
+## client.Transactions
+
+Access the transactions service through `Client.Transactions`.
+
+### `List()`
+
+```go
+func (s *TransactionsService) List(ctx context.Context, query *Pagination) (*Transactions, *http.Response, error)
+```
+
+Get all transactions.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`
+
+### `Create()`
+
+```go
+func (s *TransactionsService) Create(ctx context.Context, body *CreateTransactionRequest) (*GetCreateTransaction, *http.Response, error)
+```
+
+Broadcast the given transactions. The ids of the accepted, excess and invalid transactions are available on the `Data` field of the response.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| \*CreateTransactionRequest | body | Yes | Transactions to broadcast, set through its `Transactions` field |
+
+#### Return Value
+
+`(*GetCreateTransaction, *http.Response, error)`
 
 ### `Get()`
 
@@ -317,26 +537,7 @@ Get a transaction by the given id.
 
 #### Return Value
 
-`*GetTransaction, *http.Response, error`
-
-### `List()`
-
-```go
-func (s *TransactionsService) List(ctx context.Context, query *Pagination) (*Transactions, *http.Response, error)
-```
-
-Get all transactions.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
+`(*GetTransaction, *http.Response, error)`
 
 ### `ListUnconfirmed()`
 
@@ -351,11 +552,11 @@ Get all unconfirmed transactions.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*Transactions, *http.Response, error`
+`(*Transactions, *http.Response, error)`
 
 ### `GetUnconfirmed()`
 
@@ -374,27 +575,7 @@ Get an unconfirmed transaction by the given id.
 
 #### Return Value
 
-`*GetTransaction, *http.Response, error`
-
-### `Search()`
-
-```go
-func (s *TransactionsService) Search(ctx context.Context, query *Pagination, body *TransactionsSearchRequest) (*Transactions, *http.Response, error)
-```
-
-Filter all transactions by the given parameters.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
-| \*TransactionsSearchRequest | query | No | Search parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
+`(*GetTransaction, *http.Response, error)`
 
 ### `Types()`
 
@@ -402,7 +583,7 @@ Filter all transactions by the given parameters.
 func (s *TransactionsService) Types(ctx context.Context) (*TransactionTypes, *http.Response, error)
 ```
 
-Get a list of valid transaction types.
+Get the transaction types, grouped by type group.
 
 #### Parameters
 
@@ -412,9 +593,29 @@ Get a list of valid transaction types.
 
 #### Return Value
 
-`*TransactionTypes, *http.Response, error`
+`(*TransactionTypes, *http.Response, error)`
 
-## client.votes
+### `Fees()`
+
+```go
+func (s *TransactionsService) Fees(ctx context.Context) (*TransactionFees, *http.Response, error)
+```
+
+Get the static transaction fees.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+
+#### Return Value
+
+`(*TransactionFees, *http.Response, error)`
+
+## client.Votes
+
+Access the votes service through `Client.Votes`.
 
 ### `List()`
 
@@ -429,11 +630,11 @@ Get all votes.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*Transactions, *http.Response, error`
+`(*Transactions, *http.Response, error)`
 
 ### `Get()`
 
@@ -441,20 +642,22 @@ Get all votes.
 func (s *VotesService) Get(ctx context.Context, id string) (*GetTransaction, *http.Response, error)
 ```
 
-Get a vote by the given id.
+Get a vote by the given transaction id.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| string | id | Yes | Vote ID |
+| string | id | Yes | Vote transaction ID |
 
 #### Return Value
 
-`*GetTransaction, *http.Response, error`
+`(*GetTransaction, *http.Response, error)`
 
-## client.wallets
+## client.Wallets
+
+Access the wallets service through `Client.Wallets`.
 
 ### `List()`
 
@@ -469,110 +672,11 @@ Get all wallets.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*Wallets, *http.Response, error`
-
-### `Get()`
-
-```go
-func (s *WalletsService) Get(ctx context.Context, id string) (*GetWallet, *http.Response, error)
-```
-
-Get a wallet by the given id.
-
-#### Parameters
-
-| Type | Name | Required | Description       s |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| string | id | Yes | Wallet identifier |
-
-#### Return Value
-
-`*GetWallet, *http.Response, error`
-
-### `Transactions()`
-
-```go
-func (s *WalletsService) Transactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
-```
-
-Get all transactions for the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| string | id | Yes | Wallet identifier |
-| \*Pagination | query | No | Query parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
-
-### `ReceivedTransactions()`
-
-```go
-func (s *WalletsService) ReceivedTransactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
-```
-
-Get all transactions received by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| string | id | Yes | Wallet identifier |
-| \*Pagination | query | No | Query parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
-
-### `SentTransactions()`
-
-```go
-func (s *WalletsService) SentTransactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
-```
-
-Get all transactions sent by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| string | id | Yes | Wallet identifier |
-| \*Pagination | query | No | Query parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
-
-### `Votes()`
-
-```go
-func (s *WalletsService) Votes(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
-```
-
-Get all votes by the given wallet.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| context.Context | ctx | Yes | Context |
-| string | id | Yes | Wallet identifier |
-| \*Pagination | query | No | Query parameters |
-
-#### Return Value
-
-`*Transactions, *http.Response, error`
+`(*Wallets, *http.Response, error)`
 
 ### `Top()`
 
@@ -587,28 +691,127 @@ Get all wallets sorted by balance in descending order.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
 
 #### Return Value
 
-`*Wallets, *http.Response, error`
+`(*Wallets, *http.Response, error)`
 
-### `Search()`
+### `Get()`
 
 ```go
-func (s *WalletsService) Search(ctx context.Context, query *Pagination, body *WalletsSearchRequest) (*Wallets, *http.Response, error)
+func (s *WalletsService) Get(ctx context.Context, id string) (*GetWallet, *http.Response, error)
 ```
 
-Filter all wallets by the given parameters.
+Get a wallet by the given identifier.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | context.Context | ctx | Yes | Context |
-| \*Pagination | query | No | Query parameters |
-| \*WalletsSearchRequest | body | Yes | Search parameters |
+| string | id | Yes | Wallet address, public key or username |
 
 #### Return Value
 
-`*Wallets, *http.Response, error`
+`(*GetWallet, *http.Response, error)`
+
+### `Locks()`
+
+```go
+func (s *WalletsService) Locks(ctx context.Context, id string, query *Pagination) (*Locks, *http.Response, error)
+```
+
+Get all locks of the given wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Wallet address, public key or username |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Locks, *http.Response, error)`
+
+### `Transactions()`
+
+```go
+func (s *WalletsService) Transactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
+```
+
+Get all transactions of the given wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Wallet address, public key or username |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`
+
+### `SentTransactions()`
+
+```go
+func (s *WalletsService) SentTransactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
+```
+
+Get all transactions sent by the given wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Wallet address, public key or username |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`
+
+### `ReceivedTransactions()`
+
+```go
+func (s *WalletsService) ReceivedTransactions(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
+```
+
+Get all transactions received by the given wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Wallet address, public key or username |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`
+
+### `Votes()`
+
+```go
+func (s *WalletsService) Votes(ctx context.Context, id string, query *Pagination) (*Transactions, *http.Response, error)
+```
+
+Get all votes of the given wallet.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| context.Context | ctx | Yes | Context |
+| string | id | Yes | Wallet address, public key or username |
+| \*Pagination | query | Yes | Pagination, see [Pagination](#pagination) |
+
+#### Return Value
+
+`(*Transactions, *http.Response, error)`

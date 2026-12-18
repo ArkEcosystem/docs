@@ -47,13 +47,13 @@ Connection<Two> connection = new Connection(map);
 package main
 
 import (
-  ark "github.com/ArkEcosystem/go-client/client"
+  ark "github.com/arkEcosystem/go-client/v3/client"
   "net/url"
   )
 
 func main() {
   client := ark.NewClient(nil)
-  client.BaseURL, _ = url.Parse("http://{NODE_IP}:{NODE_HOST}/api")
+  client.BaseURL, _ = url.Parse("http://{NODE_IP}:{NODE_HOST}/api/")
 ```
 
 ```python
@@ -172,25 +172,11 @@ exchangeClient
   });
 ```
 
-```go
-func main() {
-  ...
-  responseStruct, _, err := client.Blocks.Search(context.TODO(), ark.BlocksSearchRequest{
-    Height: ark.FromTo{From: 720, To: 735},
-    TotalFee: ark.FromTo{From: 0, To: 2000},
-  })
-  if err != nil {
-    log.Panic(err)
-  }
-  spew.Dump(responseStruct)
-}
-```
-
 ```python
-pprint(client.blocks.search({
-  "height": {"from": 720, "to": 735},
-  "totalFee": {"from": 0, "to": 2000},
-  }))
+pprint(client.blocks.all(
+    height={"from": 720, "to": 735},
+    totalFee={"from": 0, "to": 2000},
+))
 ```
 
 ## Create and Broadcast Transactions
@@ -202,11 +188,11 @@ yarn add @arkecosystem/crypto
 ```
 
 ```bash
-go get -u github.com/arkecosystem/go-crypto/crypto
+go get github.com/arkEcosystem/go-crypto/v3@v3.0.0
 ```
 
 ```bash
-pip install arkecosystem-crypto
+pip install arkecosystem-crypto==3.0.0
 ```
 
 The `crypto` package functionality we'll use here is the transactionBuilder, which provides a series of "chainable" methods that can be called, one after another, to produce a transaction object. These methods create and define your transaction: its type, its amount in arktoshi, its signature, and more.
@@ -249,20 +235,19 @@ exchangeClient
 
 ```go
 ...
-import ark_crypto "github.com/arkecosystem/go-crypto/crypto"
+import ark_crypto "github.com/arkEcosystem/go-crypto/v3/crypto"
 
 func main() {
   ...
-  transaction := ark_crypto.BuildTransfer(
-    recipientId,
-    uint64(amount),
-    "Hello World",
-    passphrase,
-  )
+  transaction := ark_crypto.BuildTransfer(&ark_crypto.Transaction{
+    Amount:      ark_crypto.FlexToshi(amount),
+    RecipientId: recipientId,
+    VendorField: "Hello World",
+  }, passphrase, "")
 
   // cast is a fictitious helper function which alters ark_crypto.Transaction
   // into an ark_client.CreateTransactionRequest.
-  responseStruct, _, err := client.Transaction.Create(context.TODO(), cast(transaction))
+  responseStruct, _, err := client.Transactions.Create(context.TODO(), cast(transaction))
   if err != nil {
     log.Panic(err)
   }
@@ -276,8 +261,8 @@ func main() {
 from crypto.transactions.builder.transfer import Transfer
 
 tx = Transfer(recipientId=recipientId, amount=1000)
-tx.sign(passphrase)
-pprint(client.transactions.create([tx]))
+tx.schnorr_sign(passphrase)
+pprint(client.transactions.create([tx.to_dict()]))
 ```
 
 There are a few things worth noticing about the above code. Firstly, the code assumes that you have declared two variables already:

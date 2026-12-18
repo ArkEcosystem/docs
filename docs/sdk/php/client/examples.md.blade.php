@@ -10,13 +10,47 @@ title: Examples
 use ArkEcosystem\Client\Connection;
 
 $connection = new Connection([
-    'host' => 'http://my.ark.node:port/api/',
+    'host' => 'http://my.node.ip:port/api/',
 ]);
+```
+
+Every request returns the decoded JSON response as an `array`.
+
+### Multiple Connections
+
+Use the `ConnectionManager` to manage connections to several nodes. The default connection is named `main`.
+
+```php
+use ArkEcosystem\Client\ConnectionManager;
+
+$manager = new ConnectionManager();
+
+$manager->connect(['host' => 'http://my.node.ip:port/api/']);
+$manager->connect(['host' => 'http://my.backup.node.ip:port/api/'], 'backup');
+
+$wallets = $manager->connection()->wallets()->all();
+$backupWallets = $manager->connection('backup')->wallets()->all();
+```
+
+### Query Parameters
+
+Pass an array of query parameters, such as pagination or filters, to methods that accept a `$query` argument. Nested values are sent in dot notation, so the example below requests `amount.from=100000000`.
+
+```php
+$transactions = $connection->transactions()->all([
+    'page'   => 1,
+    'limit'  => 100,
+    'amount' => ['from' => 100000000],
+]);
+
+echo gettype($transactions);
+
+>>> array
 ```
 
 ## Blocks
 
-This service API grants access to the [blocks resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/blocks.html). A block is a signed set of transactions created by a delegate and permanently committed to the ARK blockchain.
+This service API grants access to the [blocks resource](/docs/api/public-rest-api/endpoints/blocks). A block is a signed set of transactions created by a delegate and permanently committed to the ARK blockchain.
 
 > It is not possible to `POST` a block through the public API. Relay Nodes accept only blocks posted by a delegate at the correct time through the internal API.
 
@@ -40,6 +74,26 @@ echo gettype($block);
 >>> array
 ```
 
+### Retrieve the First Block
+
+```php
+$block = $connection->blocks()->first();
+
+echo gettype($block);
+
+>>> array
+```
+
+### Retrieve the Last Block
+
+```php
+$block = $connection->blocks()->last();
+
+echo gettype($block);
+
+>>> array
+```
+
 ### List All Transactions of a Block
 
 ```php
@@ -50,19 +104,9 @@ echo gettype($blockTransactions);
 >>> array
 ```
 
-### Search All Blocks
-
-```php
-$searchedBlock = $connection->blocks()->search(['address' => 'validAddress']);
-
-echo gettype($searchedBlock);
-
->>> array
-```
-
 ## Delegates
 
-The client SDK can be used to query the [delegate resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/delegates.html).
+The client SDK can be used to query the [delegate resource](/docs/api/public-rest-api/endpoints/delegates).
 
 A delegate is a regular wallet that has broadcast a registration transaction, acquired a sufficient number of votes, and has a Relay Node configured to forge new blocks through a `forger` module. At any time only 51 delegates are active. They are cost-efficient miners running the ARK network.
 
@@ -101,16 +145,50 @@ echo gettype($delegateBlocks);
 ### List All Voters of a Delegate
 
 ```php
-$delegates = $connection->delegates()->voters('validDelegateId');
+$delegateVoters = $connection->delegates()->voters('validDelegateId');
 
-echo gettype($delegates);
+echo gettype($delegateVoters);
+
+>>> array
+```
+
+## Locks
+
+The [locks resource](/docs/api/public-rest-api/endpoints/locks) provides access to the locks of HTLC Lock transactions.
+
+### List All Locks
+
+```php
+$locks = $connection->locks()->all();
+
+echo gettype($locks);
+
+>>> array
+```
+
+### Retrieve a Lock
+
+```php
+$lock = $connection->locks()->show('validLockId');
+
+echo gettype($lock);
+
+>>> array
+```
+
+### List Unlocked Locks
+
+```php
+$unlockedLocks = $connection->locks()->unlocked(['ids' => ['validLockId']]);
+
+echo gettype($unlockedLocks);
 
 >>> array
 ```
 
 ## Node
 
-The ARK network consists of different anonymous nodes (servers), maintaining the public ledger, validating transactions and blocks and providing APIs. The [node resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/node.html) allows for querying the health and configurations of the node used by the instantiated client.
+The ARK network consists of different anonymous nodes (servers), maintaining the public ledger, validating transactions and blocks and providing APIs. The [node resource](/docs/api/public-rest-api/endpoints/node) allows for querying the health and configurations of the node used by the instantiated client.
 
 ### Retrieve the Configuration
 
@@ -118,6 +196,16 @@ The ARK network consists of different anonymous nodes (servers), maintaining the
 $nodeConfiguration = $connection->node()->configuration();
 
 echo gettype($nodeConfiguration);
+
+>>> array
+```
+
+### Retrieve the Crypto Configuration
+
+```php
+$nodeCryptoConfiguration = $connection->node()->crypto();
+
+echo gettype($nodeCryptoConfiguration);
 
 >>> array
 ```
@@ -145,7 +233,7 @@ echo gettype($nodeSyncingStatus);
 ### Retrieve the Fees
 
 ```php
-$nodeFees = $connection->node()->fees();
+$nodeFees = $connection->node()->fees(7);
 
 echo gettype($nodeFees);
 
@@ -154,9 +242,9 @@ echo gettype($nodeFees);
 
 ## Peers
 
-Each node is connected to a set of peers, which are Relay or Delegate Nodes as well. The [peers resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/peers.html) provides access to all peers connected to our node.
+Each node is connected to a set of peers, which are Relay or Delegate Nodes as well. The [peers resource](/docs/api/public-rest-api/endpoints/peers) provides access to all peers connected to our node.
 
-> Peers have made their Public API available for use; however for mission-critical queries and transaction posting you should use a node which is under your control. We provide a guide to setting up a Relay Node [here](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/tutorials/node/setup.html).
+> Peers have made their Public API available for use; however for mission-critical queries and transaction posting you should use a node which is under your control.
 
 ### List All Peers
 
@@ -178,18 +266,36 @@ echo gettype($peer);
 >>> array
 ```
 
+## Rounds
+
+A round is the period in which each active delegate forges one block.
+
+### List the Delegates of a Round
+
+```php
+$roundDelegates = $connection->rounds()->delegates(12345);
+
+echo gettype($roundDelegates);
+
+>>> array
+```
+
 ## Transactions
 
-The heart of any blockchain is formed by its transactions; state-altering payloads signed by a wallet. Most likely you will be querying for transactions most often, using the [transaction resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/transactions.html).
+The heart of any blockchain is formed by its transactions; state-altering payloads signed by a wallet. Most likely you will be querying for transactions most often, using the [transaction resource](/docs/api/public-rest-api/endpoints/transactions).
 
 > A transaction is the only object which may be posted by a non-delegate. It requires a signature from a wallet containing a sufficient amount of ARK.
 
 ### Create a Transaction
 
-```php
-$transactions = $connection->transactions()->create(['transactions' => []]);
+`create()` expects a list of signed transactions, each one as an array, such as the result of `toArray()` of a transaction built with the [crypto SDK](/docs/sdk/php/crypto/examples).
 
-echo gettype($transactions);
+```php
+$response = $connection->transactions()->create([
+    $transaction->toArray(),
+]);
+
+echo gettype($response);
 
 >>> array
 ```
@@ -224,22 +330,12 @@ echo gettype($unconfirmedTransactions);
 >>> array
 ```
 
-### Get Unconfirmed Transaction
+### Retrieve an Unconfirmed Transaction
 
 ```php
-$unconfirmedTransaction = $connection->transactions()->showUnconfirmed('validUnconfirmedTransactionsId');
+$unconfirmedTransaction = $connection->transactions()->showUnconfirmed('validTransactionId');
 
 echo gettype($unconfirmedTransaction);
-
->>> array
-```
-
-### Search Transactions
-
-```php
-$transactions = $connection->transactions()->search(['amount' => 1]);
-
-echo gettype($transactions);
 
 >>> array
 ```
@@ -247,16 +343,26 @@ echo gettype($transactions);
 ### List Transaction Types
 
 ```php
-$transactionsTypes = $connection->transactions()->types();
+$transactionTypes = $connection->transactions()->types();
 
-echo gettype($transactionsTypes);
+echo gettype($transactionTypes);
+
+>>> array
+```
+
+### List Transaction Fees
+
+```php
+$transactionFees = $connection->transactions()->fees();
+
+echo gettype($transactionFees);
 
 >>> array
 ```
 
 ## Votes
 
-A [vote](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/votes.html) is a transaction sub-type, where the `asset` field contains a `votes` object and the `transaction.type` is `3`.
+A [vote](/docs/api/public-rest-api/endpoints/votes) is a transaction sub-type, where the `asset` field contains a `votes` object and the `transaction.type` is `3`.
 
 ### List All Votes
 
@@ -280,11 +386,11 @@ echo gettype($vote);
 
 ## Wallets
 
-The [wallet resource](https://github.com/ArkEcosystem/gitbooks-sdk/tree/fcb399a02301c4ed91f0da34e9adbad8e0d2f3dc/api/public/v2/wallets.html#list-all-wallets) provides access to:
+The [wallet resource](/docs/api/public-rest-api/endpoints/wallets) provides access to:
 
-* Wallets.
-* Incoming and outgoing transactions per wallet.
-* Each wallet's votes.
+- Wallets.
+- Incoming and outgoing transactions per wallet.
+- Each wallet's votes and locks.
 
 ### Retrieve All Wallets
 
@@ -329,7 +435,7 @@ echo gettype($walletReceivedTransactions);
 ### List All Sent Transactions of a Wallet
 
 ```php
-$walletSentTransactions = $connection->wallets()->sentTransactions();
+$walletSentTransactions = $connection->wallets()->sentTransactions('validWalletId');
 
 echo gettype($walletSentTransactions);
 
@@ -346,22 +452,22 @@ echo gettype($walletVotes);
 >>> array
 ```
 
+### List All Locks of a Wallet
+
+```php
+$walletLocks = $connection->wallets()->locks('validWalletId');
+
+echo gettype($walletLocks);
+
+>>> array
+```
+
 ### List All Top Wallets
 
 ```php
 $topWallets = $connection->wallets()->top();
 
 echo gettype($topWallets);
-
->>> array
-```
-
-### Search All Wallets
-
-```php
-$wallet = $connection->wallets()->search(['address' => 'validAddress']);
-
-echo gettype($wallet);
 
 >>> array
 ```
