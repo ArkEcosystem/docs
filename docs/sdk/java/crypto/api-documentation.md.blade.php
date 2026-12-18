@@ -4,46 +4,7 @@ title: API Documentation
 
 # API Documentation
 
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.configuration.Fee;
-<!-- markdownlint-enable MD026 -->
-
-### `get()`
-
-```java
-public static long get(Types type)
-```
-
-Get a fee for a given transaction type
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Types | type | Yes | Transaction type for which we wish to get a fee |
-
-#### Return Value
-
-`long`
-
-### `set()`
-
-```java
-public static void set(Types type, long fee)
-```
-
-Set a fee
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| Types | type | Yes | Transaction type for which we wish to set a fee |
-| long | fee | Yes | Fee for a given transaction type |
-
-#### Return Value
-
-`void`
+Private keys are represented by the bitcoinj `org.bitcoinj.crypto.ECKey` class.
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.configuration.Network;
@@ -55,13 +16,13 @@ Set a fee
 public static void set(INetwork network)
 ```
 
-Set what network you want to use in the crypto library
+Set the network to use in the crypto library.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| INetwork | network | Yes | Testnet, Devnet, Mainnet |
+| INetwork | network | Yes | `Mainnet`, `Devnet`, `Testnet` or a custom `INetwork` implementation |
 
 #### Return Value
 
@@ -73,31 +34,145 @@ Set what network you want to use in the crypto library
 public static INetwork get()
 ```
 
-Get settings for a selected network, default network is devnet
+Get the selected network. The default network is Mainnet.
 
 #### Return Value
 
 `INetwork`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.enums.Fees;
+## org.arkecosystem.crypto.encoding.Base58;
 <!-- markdownlint-enable MD026 -->
 
-### `getValue()`
+### `encode()`
 
 ```java
-public Long getValue()
+public static String encode(byte[] value)
 ```
 
-Get the fees value.
+Encode bytes as Base58.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| byte[] | value | Yes | Bytes to encode |
 
 #### Return Value
 
-`Long`
+`String`
+
+### `encodeChecked()`
+
+```java
+public static String encodeChecked(byte[] value)
+```
+
+Encode bytes as Base58 with a checksum.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| byte[] | value | Yes | Bytes to encode |
+
+#### Return Value
+
+`String`
+
+### `decode()`
+
+```java
+public static byte[] decode(String value)
+```
+
+Decode a Base58 string.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | value | Yes | Base58 string |
+
+#### Return Value
+
+`byte[]`
+
+### `decodeChecked()`
+
+```java
+public static byte[] decodeChecked(String value)
+```
+
+Decode a Base58 string with a checksum and verify the checksum.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | value | Yes | Base58 string |
+
+#### Return Value
+
+`byte[]`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.enums.Types;
+## org.arkecosystem.crypto.encoding.Hex;
 <!-- markdownlint-enable MD026 -->
+
+### `encode()`
+
+```java
+public static String encode(byte[] value)
+```
+
+Encode bytes as a lowercase hex string.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| byte[] | value | Yes | Bytes to encode |
+
+#### Return Value
+
+`String`
+
+### `decode()`
+
+```java
+public static byte[] decode(String value)
+```
+
+Decode a hex string.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | value | Yes | Hex string |
+
+#### Return Value
+
+`byte[]`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.crypto.enums.CoreTransactionTypes;
+<!-- markdownlint-enable MD026 -->
+
+The transaction types of the core type group.
+
+| Name | Value |
+| :--- | :--- |
+| TRANSFER | 0 |
+| SECOND_SIGNATURE_REGISTRATION | 1 |
+| DELEGATE_REGISTRATION | 2 |
+| VOTE | 3 |
+| MULTI_SIGNATURE_REGISTRATION | 4 |
+| IPFS | 5 |
+| MULTI_PAYMENT | 6 |
+| DELEGATE_RESIGNATION | 7 |
+| BLS_PUBLIC_KEY_REGISTRATION | 11 |
 
 ### `getValue()`
 
@@ -105,7 +180,59 @@ Get the fees value.
 public int getValue()
 ```
 
-Get the types value.
+Get the value of the transaction type.
+
+#### Return Value
+
+`int`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.crypto.enums.Fees;
+<!-- markdownlint-enable MD026 -->
+
+The default fees in arktoshi that the builders use for each transaction type.
+
+| Name | Value |
+| :--- | :--- |
+| TRANSFER | 10000000 |
+| SECOND_SIGNATURE_REGISTRATION | 500000000 |
+| DELEGATE_REGISTRATION | 2500000000 |
+| VOTE | 100000000 |
+| MULTI_SIGNATURE_REGISTRATION | 500000000 |
+| IPFS | 500000000 |
+| MULTI_PAYMENT | 10000000 |
+| DELEGATE_RESIGNATION | 2500000000 |
+| BLS_PUBLIC_KEY_REGISTRATION | 500000000 |
+
+### `getValue()`
+
+```java
+public Long getValue()
+```
+
+Get the value of the fee.
+
+#### Return Value
+
+`Long`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.crypto.enums.TransactionTypeGroup;
+<!-- markdownlint-enable MD026 -->
+
+| Name | Value |
+| :--- | :--- |
+| TEST | 0 |
+| CORE | 1 |
+| RESERVED | 1000 |
+
+### `getValue()`
+
+```java
+public int getValue()
+```
+
+Get the value of the type group.
 
 #### Return Value
 
@@ -128,7 +255,7 @@ Derive the address from the given public key.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | String | publicKey | Yes | Public key |
-| Integer | networkVersion | Yes | Version of the network |
+| Integer | networkVersion | Yes | Version of the network, the selected network is used when `null` |
 
 #### Return Value
 
@@ -140,7 +267,7 @@ Derive the address from the given public key.
 public static String fromPublicKey(String publicKey)
 ```
 
-Derive the address from the given public key.
+Derive the address from the given public key for the selected network.
 
 #### Parameters
 
@@ -165,7 +292,7 @@ Derive the address from the given private key.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | ECKey | privateKey | Yes | Private key |
-| Integer | networkVersion | No | Version of the network |
+| Integer | networkVersion | Yes | Version of the network, the selected network is used when `null` |
 
 #### Return Value
 
@@ -177,7 +304,7 @@ Derive the address from the given private key.
 public static String fromPrivateKey(ECKey privateKey)
 ```
 
-Derive the address from the given private key.
+Derive the address from the given private key for the selected network.
 
 #### Parameters
 
@@ -202,7 +329,7 @@ Derive the address from the given passphrase.
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | String | passphrase | Yes | Passphrase |
-| Integer | networkVersion | No | Version of the network |
+| Integer | networkVersion | Yes | Version of the network, the selected network is used when `null` |
 
 #### Return Value
 
@@ -214,7 +341,7 @@ Derive the address from the given passphrase.
 public static String fromPassphrase(String passphrase)
 ```
 
-Derive the address from the given passphrase.
+Derive the address from the given passphrase for the selected network.
 
 #### Parameters
 
@@ -232,26 +359,26 @@ Derive the address from the given passphrase.
 public static Boolean validate(String address, Integer networkVersion)
 ```
 
-Validate the given address.
+Validate that the given address belongs to the network.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
 | String | address | Yes | Address to validate |
-| Integer | networkVersion | Yes | Version of the network |
+| Integer | networkVersion | Yes | Version of the network, the selected network is used when `null` |
 
 #### Return Value
 
 `Boolean`
 
-### `validate()` (string)
+### `validate()` string
 
 ```java
 public static Boolean validate(String address)
 ```
 
-Validate the given address.
+Validate that the given address belongs to the selected network.
 
 #### Parameters
 
@@ -262,6 +389,30 @@ Validate the given address.
 #### Return Value
 
 `Boolean`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.crypto.identities.BlsPublicKey;
+<!-- markdownlint-enable MD026 -->
+
+### `fromPassphrase()`
+
+```java
+public static String fromPassphrase(String passphrase)
+```
+
+Derive the BLS public key that Mainsail derives for a validator passphrase, as a 96 character hex string.
+
+Requires Java 11 or newer and the optional `foundation.icon:blst-java` package. Throws an `UnsupportedOperationException` when the package is missing or cannot be loaded, and an `IllegalArgumentException` when the passphrase is not a 12, 15, 18, 21 or 24 word mnemonic.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | passphrase | Yes | Validator passphrase |
+
+#### Return Value
+
+`String`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.identities.PrivateKey;
@@ -283,7 +434,7 @@ Derive the private key for the given passphrase.
 
 #### Return Value
 
-`ECKey`
+`org.bitcoinj.crypto.ECKey`
 
 ### `fromHex()`
 
@@ -291,7 +442,7 @@ Derive the private key for the given passphrase.
 public static ECKey fromHex(String privateKey)
 ```
 
-Create a private key instance from a hex String.
+Create a private key instance from a hex string.
 
 #### Parameters
 
@@ -301,7 +452,7 @@ Create a private key instance from a hex String.
 
 #### Return Value
 
-`ECKey`
+`org.bitcoinj.crypto.ECKey`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.identities.PublicKey;
@@ -313,7 +464,7 @@ Create a private key instance from a hex String.
 public static String fromPassphrase(String passphrase)
 ```
 
-Derive the public from the given passphrase.
+Derive the public key from the given passphrase.
 
 #### Parameters
 
@@ -332,10 +483,10 @@ Derive the public from the given passphrase.
 ### `fromPassphrase()`
 
 ```java
-public static String fromPassphrase(String passphrase)
+public static String fromPassphrase(String passphrase) throws IOException
 ```
 
-Derive the WIF from the given passphrase.
+Derive the WIF from the given passphrase for the selected network.
 
 #### Parameters
 
@@ -348,16 +499,24 @@ Derive the WIF from the given passphrase.
 `String`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.networks.Devnet;
+## org.arkecosystem.crypto.networks.INetwork;
 <!-- markdownlint-enable MD026 -->
+
+Implemented by `Mainnet`, `Devnet` and `Testnet`.
+
+| Network | `version()` | `wif()` | `epoch()` |
+| :--- | :--- | :--- | :--- |
+| Mainnet | 23 | 170 | 2017-03-21 13:00:00 |
+| Devnet | 30 | 170 | 2017-03-21 13:00:00 |
+| Testnet | 23 | 186 | 2017-03-21 13:00:00 |
 
 ### `version()`
 
 ```java
-public int version()
+int version()
 ```
 
-Get the epoch time of the start of the Network.
+Get the address version of the network.
 
 #### Return Value
 
@@ -366,10 +525,10 @@ Get the epoch time of the start of the Network.
 ### `wif()`
 
 ```java
-public int wif()
+int wif()
 ```
 
-Get the epoch time of the start of the Network.
+Get the WIF version of the network.
 
 #### Return Value
 
@@ -378,106 +537,20 @@ Get the epoch time of the start of the Network.
 ### `epoch()`
 
 ```java
-public String epoch()
+String epoch()
 ```
 
-Get the epoch time of the start of the Network.
+Get the start time of the network in UTC, formatted as `yyyy-MM-dd HH:mm:ss`.
 
 #### Return Value
 
 `String`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.networks.Mainnet;
+## org.arkecosystem.crypto.transactions.builder.AbstractTransactionBuilder;
 <!-- markdownlint-enable MD026 -->
 
-### `version()`
-
-```java
-public int version()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`int`
-
-### `wif()`
-
-```java
-public int wif()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`int`
-
-### `epoch()`
-
-```java
-public String epoch()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`String`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.networks.Testnet;
-<!-- markdownlint-enable MD026 -->
-
-### `version()`
-
-```java
-public int version()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`int`
-
-### `wif()`
-
-```java
-public int wif()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`int`
-
-### `epoch()`
-
-```java
-public String epoch()
-```
-
-Get the epoch time of the start of the Network.
-
-#### Return Value
-
-`String`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.AbstractTransaction;
-<!-- markdownlint-enable MD026 -->
-
-### `AbstractTransaction()`
-
-```java
-public AbstractTransaction()
-```
-
-AbstractTransaction class constructor.
+The base of all transaction builders. A new builder sets the version to `2`, the network to the selected network, the nonce to `0` and the fee to the default fee of its transaction type. The built transaction is available in the public `transaction` field.
 
 ### `version()`
 
@@ -485,27 +558,17 @@ AbstractTransaction class constructor.
 public TBuilder version(int version)
 ```
 
-Sets the version of transaction.
+Set the version of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | version | Yes | Version of a transaction |
+| int | version | Yes | Version of the transaction |
 
-### `typeGroup()`
+#### Return Value
 
-```java
-public TBuilder typeGroup(int typeGroup)
-```
-
-Sets the typeGroup of transaction.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | typeGroup | Yes | TypeGroup of transaction |
+`TBuilder`
 
 ### `nonce()`
 
@@ -513,13 +576,17 @@ Sets the typeGroup of transaction.
 public TBuilder nonce(long nonce)
 ```
 
-Sets the nonce of transaction. To see how sequential nonces work, check this guide [Understanding Transaction Nonce](/docs/core/transactions/nonce).
+Set the nonce of the transaction. To see how sequential nonces work, check this guide [Understanding Transaction Nonce](/docs/core/transactions/nonce).
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| long | nonce | Yes | Sequential Nonce of transaction |
+| long | nonce | Yes | Sequential nonce of the transaction |
+
+#### Return Value
+
+`TBuilder`
 
 ### `network()`
 
@@ -527,13 +594,17 @@ Sets the nonce of transaction. To see how sequential nonces work, check this gui
 public TBuilder network(int network)
 ```
 
-Sets the network of a transaction.
+Set the network of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | network | Yes | Network of transaction |
+| int | network | Yes | Version of the network |
+
+#### Return Value
+
+`TBuilder`
 
 ### `fee()`
 
@@ -541,13 +612,17 @@ Sets the network of a transaction.
 public TBuilder fee(long fee)
 ```
 
-Sets the fee of transaction.
+Set the fee of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| long | fee | Yes | Fee of transaction |
+| long | fee | Yes | Fee in arktoshi |
+
+#### Return Value
+
+`TBuilder`
 
 ### `amount()`
 
@@ -555,89 +630,162 @@ Sets the fee of transaction.
 public TBuilder amount(long amount)
 ```
 
-Sets the amount of transaction.
+Set the amount of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| long | amount | Yes | Amount of transaction |
+| long | amount | Yes | Amount in arktoshi |
+
+#### Return Value
+
+`TBuilder`
 
 ### `sign()`
 
 ```java
-public AbstractTransaction sign(String passphrase)
+public TBuilder sign(String passphrase)
 ```
 
-Sign the transaction using the given passphrase.
+Sign the transaction with the given passphrase and compute its ID.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | passphrase | Yes | Passphrase associated with the account sending this transaction |
+| String | passphrase | Yes | Passphrase of the sender |
 
 #### Return Value
 
-`AbstractTransaction`
+`TBuilder`
 
 ### `secondSign()`
 
 ```java
-public AbstractTransaction secondSign(String passphrase)
+public TBuilder secondSign(String passphrase)
 ```
 
-Sign the transaction using the given second passphrase
+Add a second signature with the given second passphrase and compute the ID of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | passphrase | Yes | Second passphrase associated with the account sending this transaction |
+| String | passphrase | Yes | Second passphrase of the sender |
 
 #### Return Value
 
-`AbstractTransaction`
+`TBuilder`
 
-### `getType()`
-
-```java
-abstract int getType()
-```
-
-Get the type of the transaction.
-
-### `instance()`
+### `multiSign()`
 
 ```java
-abstract TBuilder instance();
+public TBuilder multiSign(String passphrase, int index)
 ```
 
-Get the instance of the builder.
+Add a multi signature with the given passphrase and compute the ID of the transaction.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | passphrase | Yes | Passphrase of a participant |
+| int | index | Yes | Index of the participant's public key in the multi signature |
+
+#### Return Value
+
+`TBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.DelegateRegistration;
+## org.arkecosystem.crypto.transactions.builder.BlsPublicKeyRegistrationBuilder;
 <!-- markdownlint-enable MD026 -->
 
-### `getType()`
+Builds a BLS Public Key Registration transaction. BLS public keys are 96 hex characters and may be prefixed with `0x`. An `IllegalArgumentException` is thrown for an invalid key.
+
+### `newBlsPublicKey()`
 
 ```java
-public int getType()
+public BlsPublicKeyRegistrationBuilder newBlsPublicKey(String newBlsPublicKey)
 ```
 
-Get the type of the transaction.
+Set the BLS public key to register.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | newBlsPublicKey | Yes | BLS public key |
 
 #### Return Value
 
-`int`
+`BlsPublicKeyRegistrationBuilder`
+
+### `oldBlsPublicKey()`
+
+```java
+public BlsPublicKeyRegistrationBuilder oldBlsPublicKey(String oldBlsPublicKey)
+```
+
+Set the currently registered BLS public key, required when replacing it.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | oldBlsPublicKey | Yes | Registered BLS public key |
+
+#### Return Value
+
+`BlsPublicKeyRegistrationBuilder`
+
+### `newBlsPassphrase()`
+
+```java
+public BlsPublicKeyRegistrationBuilder newBlsPassphrase(String passphrase)
+```
+
+Set the BLS public key to register, derived from a validator passphrase with `BlsPublicKey.fromPassphrase()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | passphrase | Yes | Validator passphrase |
+
+#### Return Value
+
+`BlsPublicKeyRegistrationBuilder`
+
+### `oldBlsPassphrase()`
+
+```java
+public BlsPublicKeyRegistrationBuilder oldBlsPassphrase(String passphrase)
+```
+
+Set the currently registered BLS public key, derived from the previous validator passphrase with `BlsPublicKey.fromPassphrase()`.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | passphrase | Yes | Previous validator passphrase |
+
+#### Return Value
+
+`BlsPublicKeyRegistrationBuilder`
+
+<!-- markdownlint-disable MD026 -->
+## org.arkecosystem.crypto.transactions.builder.DelegateRegistrationBuilder;
+<!-- markdownlint-enable MD026 -->
 
 ### `username()`
 
 ```java
-public DelegateRegistration username(String username)
+public DelegateRegistrationBuilder username(String username)
 ```
 
-Set the username to assign.
+Set the username to register.
 
 #### Parameters
 
@@ -647,1479 +795,339 @@ Set the username to assign.
 
 #### Return Value
 
-`DelegateRegistration`
-
-### `instance()`
-
-```java
-public DelegateRegistration instance()
-```
-
-#### Return Value
-
-`DelegateRegistration`
+`DelegateRegistrationBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.DelegateResignation;
+## org.arkecosystem.crypto.transactions.builder.DelegateResignationBuilder;
 <!-- markdownlint-enable MD026 -->
 
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public DelegateResignation instance()
-```
-
-#### Return Value
-
-`DelegateResignation`
+Builds a Delegate Resignation transaction. It has no methods besides those of `AbstractTransactionBuilder`.
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.HtlcClaim;
-<!-- markdownlint-enable MD026 -->
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `htlcClaimAsset()`
-
-```java
-public HtlcClaim htlcClaimAsset(String lockTransactionId, String unlockSecret)
-```
-
-Sets the locks transaction id and unlock secret.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | lockTransactionId | Yes | Lock transaction id |
-| String | unlockSecret | Yes | Unlock secret |
-
-#### Return Value
-
-`HtlcClaim`
-
-### `instance()`
-
-```java
-public HtlcClaim instance()
-```
-
-#### Return Value
-
-`HtlcClaim`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.HtlcLock
-<!-- markdownlint-enable MD026 -->
-
-### `recipientId()`
-
-```java
-public HtlcLock recipientId(String recipientId)
-```
-
-Sets the recipient id.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | recipientId | Yes | Recipient id |
-
-#### Return Value
-
-`HtlcLock`
-
-### `secretHash()`
-
-```java
-public HtlcLock secretHash(String secretHash)
-```
-
-Sets secret hash.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | secretHash | Yes | Secret hash |
-
-#### Return Value
-
-`HtlcLock`
-
-### `ExpirationType()`
-
-```java
-public HtlcLock expirationType(HtlcLockExpirationType expirationType, int expirationValue)
-```
-
-Sets the expiration type of htlc lock.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| HtlcLockExpirationType | expirationType | Yes | Expiration type |
-
-#### Return Value
-
-`HtlcLock`
-
-### `vendorField()`
-
-```java
-public HtlcLock vendorField(String vendorField)
-```
-
-Sets the vendor field.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | vendorField | Yes | Transaction vendorfield |
-
-#### Return Value
-
-`HtlcLock`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public HtlcLock instance()
-```
-
-#### Return Value
-
-`HtlcLock`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.HtlcRefund;
-<!-- markdownlint-enable MD026 -->
-
-### `htlcRefundAsset()`
-
-```java
-public HtlcRefund htlcRefundAsset(String lockTransactionId)
-```
-
-Sets the refund lock transaction id.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | lockTransactionId | Yes | Lock transaction id |
-
-#### Return Value
-
-`HtlcRefund`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public HtlcRefund instance()
-```
-
-#### Return Value
-
-`HtlcRefund`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.Ipfs;
+## org.arkecosystem.crypto.transactions.builder.IpfsBuilder;
 <!-- markdownlint-enable MD026 -->
 
 ### `ipfsAsset()`
 
 ```java
-public AbstractTransactionBuilder ipfsAsset(String ipfsId)
+public IpfsBuilder ipfsAsset(String ipfsAsset)
 ```
 
-Set the ipfs id.
+Set the IPFS hash.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | ipfsId | Yes | Ipfs id |
+| String | ipfsAsset | Yes | IPFS hash |
 
 #### Return Value
 
-`Ipfs`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public Ipfs instance()
-```
-
-#### Return Value
-
-`Ipfs`
+`IpfsBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.MultiPayment;
+## org.arkecosystem.crypto.transactions.builder.MultiPaymentBuilder;
 <!-- markdownlint-enable MD026 -->
 
 ### `addPayment()`
 
 ```java
-public MultiPayment addPayment(String recipientId, long amount)
+public MultiPaymentBuilder addPayment(String recipientId, long amount)
 ```
+
+Add a payment. A multi payment holds at most 64 payments.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | recipientId | Yes | Recipient id |
-| long | amount | Yes | Amount |
+| String | recipientId | Yes | Address of the recipient |
+| long | amount | Yes | Amount in arktoshi |
 
-#### Return value
+#### Return Value
 
-`MultiPayment`
+`MultiPaymentBuilder`
 
 ### `vendorField()`
 
 ```java
-public HtlcLock vendorField(String vendorField)
+public MultiPaymentBuilder vendorField(String vendorField)
 ```
 
-Sets the vendor field.
+Set the vendor field.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | vendorField | Yes | Transaction vendorfield |
+| String | vendorField | Yes | Vendor field, at most 255 bytes |
 
 #### Return Value
 
-`MultiPayment`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public MultiPayment instance()
-```
-
-#### Return Value
-
-`MultiPayment`
+`MultiPaymentBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.MultiSignatureRegistration;
+## org.arkecosystem.crypto.transactions.builder.MultiSignatureRegistrationBuilder;
 <!-- markdownlint-enable MD026 -->
 
 ### `min()` int
 
 ```java
-public MultiSignatureRegistration min(int min)
+public MultiSignatureRegistrationBuilder min(int min)
 ```
 
-Set the minimum required signatures.
+Set the minimum number of signatures.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | min | Yes | Minimum required signatures |
+| int | min | Yes | Minimum number of signatures |
 
 #### Return Value
 
-`MultiSignatureRegistration`
+`MultiSignatureRegistrationBuilder`
 
 ### `min()` byte
 
 ```java
-public MultiSignatureRegistration min(byte min)
+public MultiSignatureRegistrationBuilder min(byte min)
 ```
 
-Set the minimum required signatures.
+Set the minimum number of signatures.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | min | Yes | Minimum required signatures |
+| byte | min | Yes | Minimum number of signatures |
 
 #### Return Value
 
-`MultiSignatureRegistration`
+`MultiSignatureRegistrationBuilder`
 
-### `lifetime()` int
+### `publicKeys()`
 
 ```java
-public MultiSignatureRegistration lifetime(int lifetime)
+public MultiSignatureRegistrationBuilder publicKeys(List<String> publicKeys)
 ```
 
-Set the transaction lifetime.
+Set the public keys of the participants. Also sets the fee to the default fee multiplied by the number of participants plus one.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | lifetime | Yes | Transaction lifetime |
+| List<String> | publicKeys | Yes | Public keys of the participants |
 
 #### Return Value
 
-`MultiSignatureRegistration`
-
-### `lifetime()` byte
-
-```java
-public MultiSignatureRegistration lifetime(byte lifetime)
-```
-
-Set the transaction lifetime.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| byte | lifetime | Yes | Transaction lifetime |
-
-#### Return Value
-
-`MultiSignatureRegistration`
-
-### `keysGroup()`
-
-```java
-public MultiSignatureRegistration keysgroup(List<String> keysgroup)
-```
-
-Set the keysgroup of signatures.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| List | keysgroup | Yes | Transaction keysgroup |
-
-#### Return Value
-
-`MultiSignatureRegistration`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public MultiPayment instance()
-```
-
-#### Return Value
-
-`MultiPayment`
+`MultiSignatureRegistrationBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.SecondSignatureRegistration;
+## org.arkecosystem.crypto.transactions.builder.SecondSignatureRegistrationBuilder;
 <!-- markdownlint-enable MD026 -->
 
 ### `signature()`
 
 ```java
-public SecondSignatureRegistration signature(String signature)
+public SecondSignatureRegistrationBuilder signature(String signature)
 ```
 
-Set the signature asset to register the second passphrase.
+Set the second passphrase to register.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | signature | Yes | Signature |
+| String | signature | Yes | Second passphrase |
 
 #### Return Value
 
-`SecondSignatureRegistration`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public SecondSignatureRegistration instance()
-```
-
-#### Return Value
-
-`SecondSignatureRegistration`
+`SecondSignatureRegistrationBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.Transfer;
+## org.arkecosystem.crypto.transactions.builder.TransferBuilder;
 <!-- markdownlint-enable MD026 -->
 
 ### `recipient()`
 
 ```java
-public Transfer recipient(String recipientId)
+public TransferBuilder recipient(String recipientId)
 ```
 
-Set the recipient of the transfer.
+Set the recipient.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | recipientId | Yes | Recipient identifier |
+| String | recipientId | Yes | Address of the recipient |
 
 #### Return Value
 
-`Transfer`
+`TransferBuilder`
 
-### `amount()` int
+### `amount()`
 
 ```java
-public Transfer amount(int amount)
+public TransferBuilder amount(long amount)
 ```
 
-Set the amount to transfer.
+Set the amount to send.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| int | amount | Yes | Transaction amount |
+| long | amount | Yes | Amount in arktoshi |
 
 #### Return Value
 
-`Transfer`
+`TransferBuilder`
 
-### `amount()` long
+### `expiration()`
 
 ```java
-public Transfer amount(long amount)
+public TransferBuilder expiration(int expiration)
 ```
 
-Set the amount to transfer.
+Set the block height after which the transaction expires.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| long | amount | Yes | Transaction amount |
+| int | expiration | Yes | Block height |
 
 #### Return Value
 
-`Transfer`
+`TransferBuilder`
 
 ### `vendorField()`
 
 ```java
-public Transfer vendorField(String vendorField)
+public TransferBuilder vendorField(String vendorField)
 ```
 
-Set the vendor field / smartbridge.
+Set the vendor field.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | vendorField | Yes | Transaction vendorfield |
+| String | vendorField | Yes | Vendor field, at most 255 bytes |
 
 #### Return Value
 
-`Transfer`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public Transfer instance()
-```
-
-#### Return Value
-
-`Transfer`
+`TransferBuilder`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.builder.Vote;
+## org.arkecosystem.crypto.transactions.builder.VoteBuilder;
 <!-- markdownlint-enable MD026 -->
 
-### `votes()`
+### `addVote()`
 
 ```java
-public Vote votes(List votes)
+public VoteBuilder addVote(String vote)
 ```
 
-Set the votes to cast.
+Add a vote. Prefix the delegate public key with `+` to vote and with `-` to unvote.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| List | votes | Yes | Votes |
+| String | vote | Yes | Prefixed public key of the delegate |
 
 #### Return Value
 
-`Vote`
+`VoteBuilder`
 
-### `sign()`
+### `addVotes()`
 
 ```java
-public Vote sign(String passphrase)
+public VoteBuilder addVotes(List votes)
 ```
 
-Sign the transaction using the given passphrase.
+Set the votes, replacing any votes added before.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | passphrase | Yes | Passphrase |
+| List | votes | Yes | Prefixed public keys of the delegates |
 
 #### Return Value
 
-`Vote`
-
-### `getType()`
-
-```java
-public int getType()
-```
-
-Get the type of the transaction.
-
-#### Return Value
-
-`int`
-
-### `instance()`
-
-```java
-public Vote instance()
-```
-
-#### Return Value
-
-`Vote`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.AbstractDeserializer;
-<!-- markdownlint-enable MD026 -->
-
-### `AbstractDeserializer()`
-
-```java
-public AbstractDeserializer(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new deserializer instance
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-#### Return Value
-
-`AbstractDeserializer`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.DelegateRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `DelegateRegistration()`
-
-```java
-public DelegateRegistration(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new DelegateRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "delegate registration" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.DelegateResignation;
-<!-- markdownlint-enable MD026 -->
-
-### `DelegateResignation()`
-
-```java
-public DelegateResignation(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new DelegateResignation instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "delegate resignation" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.HtlcClaim;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcClaim()`
-
-```java
-public HtlcClaim(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcClaim instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "htlc claim" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.HtlcLock;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcLock()`
-
-```java
-public HtlcLock(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcLock instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "htlc lock" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.HtlcRefund;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcRefund()`
-
-```java
-public HtlcRefund(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcRefund instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "htlc refund" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.Ipfs;
-<!-- markdownlint-enable MD026 -->
-
-### `Ipfs()`
-
-```java
-public Ipfs(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Ipfs instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "Ipfs" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.MultiPayment;
-<!-- markdownlint-enable MD026 -->
-
-### `MultiPayment()`
-
-```java
-public MultiPayment(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new MultiPayment instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "multi payment" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.MultiSignatureRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `MultiSignatureRegistration()`
-
-```java
-public MultiSignatureRegistration(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new MultiSignatureRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "multi signature registration" data
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.SecondSignatureRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `SecondSignatureRegistration()`
-
-```java
-public SecondSignatureRegistration(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new SecondSignatureRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "second signature" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.Transfer;
-<!-- markdownlint-enable MD026 -->
-
-### `Transfer()`
-
-```java
-public Transfer(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Transfer instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "transfer" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offsets |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.deserializers.Vote;
-<!-- markdownlint-enable MD026 -->
-
-### `Vote()`
-
-```java
-public Vote(String serialized, ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Vote instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `deserialize()`
-
-```java
-public void deserialize(int assetOffset)
-```
-
-Handle the deserialization of "vote" data.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| int | assetOffset | Yes | Offset |
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.AbstractSerializer;
-<!-- markdownlint-enable MD026 -->
-
-### `AbstractSerializer()`
-
-```java
-public AbstractSerializer(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new AbstractSerializer instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.DelegateRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `DelegateRegistration()`
-
-```java
-public DelegateRegistration(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new DelegateRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "delegate registration" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.DelegateResignation;
-<!-- markdownlint-enable MD026 -->
-
-### `DelegateResignation()`
-
-```java
-public DelegateResignation(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new DelegateResignation instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "delegate resignation" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.HtlcClaim;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcClaim()`
-
-```java
-public HtlcClaim(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcClaim instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "htlc claim" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.HtlcLock;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcLock()`
-
-```java
-public HtlcLock(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcLock instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "htlc lock" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.HtlcRefund;
-<!-- markdownlint-enable MD026 -->
-
-### `HtlcRefund()`
-
-```java
-public HtlcRefund(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new HtlcRefund instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "htlc refund" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.Ipfs;
-<!-- markdownlint-enable MD026 -->
-
-### `Ipfs()`
-
-```java
-public Ipfs(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Ipfs instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "ipfs" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.MultiPayment;
-<!-- markdownlint-enable MD026 -->
-
-### `MultiPayment()`
-
-```java
-public MultiPayment(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new MultiPayment instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "multi payment" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.MultiSignatureRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `MultiSignatureRegistration`
-
-```java
-public MultiSignatureRegistration(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new MultiSignatureRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public function serialize()
-```
-
-Handle the serialization of "multi signature registration" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.SecondSignatureRegistration;
-<!-- markdownlint-enable MD026 -->
-
-### `SecondSignatureRegistration`
-
-```java
-public SecondSignatureRegistration(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new SecondSignatureRegistration instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "second signature registration" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.Transfer;
-<!-- markdownlint-enable MD026 -->
-
-### `Transfer`
-
-```java
-public Transfer(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Transfer instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "transfer" data.
-
-#### Return Value
-
-`void`
-
-<!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.serializers.Vote;
-<!-- markdownlint-enable MD026 -->
-
-### `Vote`
-
-```java
-public Vote(ByteBuffer buffer, Transaction transaction)
-```
-
-Create a new Vote instance.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| ByteBuffer | buffer | Yes | Buffer |
-| Transaction | transaction | Yes | Transaction |
-
-### `serialize`
-
-```java
-public void serialize()
-```
-
-Handle the serialization of "vote" data.
-
-#### Return Value
-
-`void`
+`VoteBuilder`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.transactions.Deserializer;
 <!-- markdownlint-enable MD026 -->
 
-### `deserialize`
+### `Deserializer()`
 
 ```java
-public Transaction deserialize(String serialized)
+public Deserializer(String serialized)
 ```
 
-Perform AIP11 compliant deserialization.
+Create a new deserializer.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
+| String | serialized | Yes | Serialized transaction as hex |
+
+### `deserialize()`
+
+```java
+public Transaction deserialize()
+```
+
+Deserialize the transaction and compute its ID.
 
 #### Return Value
 
 `Transaction`
+
+### `setNewTransactionType()`
+
+```java
+public void setNewTransactionType(Transaction transaction)
+```
+
+Register a custom transaction type, so it can be deserialized.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| Transaction | transaction | Yes | Instance of the custom transaction type |
+
+#### Return Value
+
+`void`
+
+### `hasTransactionType()`
+
+```java
+public boolean hasTransactionType(int typeGroup, int type)
+```
+
+Check if a transaction type can be deserialized.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| int | typeGroup | Yes | Type group of the transaction |
+| int | type | Yes | Type of the transaction |
+
+#### Return Value
+
+`boolean`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.transactions.Serializer;
@@ -2128,32 +1136,67 @@ Perform AIP11 compliant deserialization.
 ### `serialize()`
 
 ```java
-public byte[] serialize(Transaction transaction)
+public static byte[] serialize(Transaction transaction)
 ```
 
-Perform AIP11 compliant serialization.
+Serialize the transaction, including its signatures.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| Transaction | transaction | Yes | Transaction |
+| Transaction | transaction | Yes | Transaction to serialize |
+
+#### Return Value
+
+`byte[]`
+
+### `serialize()` with options
+
+```java
+public static byte[] serialize(Transaction transaction, boolean skipSignature, boolean skipSecondSignature, boolean skipMultiSignature)
+```
+
+Serialize the transaction, optionally without its signatures.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| Transaction | transaction | Yes | Transaction to serialize |
+| boolean | skipSignature | Yes | Leave out the signature |
+| boolean | skipSecondSignature | Yes | Leave out the second signature |
+| boolean | skipMultiSignature | Yes | Leave out the multi signatures |
 
 #### Return Value
 
 `byte[]`
 
 <!-- markdownlint-disable MD026 -->
-## org.arkecosystem.crypto.transactions.Transaction;
+## org.arkecosystem.crypto.transactions.types.Transaction;
 <!-- markdownlint-enable MD026 -->
+
+The base of all transaction types: `Transfer`, `SecondSignatureRegistration`, `DelegateRegistration`, `Vote`, `MultiSignatureRegistration`, `Ipfs`, `MultiPayment`, `DelegateResignation` and `BlsPublicKeyRegistration`. Its data is available in public fields, such as `id`, `nonce`, `fee`, `amount`, `recipientId`, `vendorField`, `senderPublicKey`, `signature` and `asset`.
 
 ### `computeId()`
 
 ```java
-public String computeId()
+public void computeId()
 ```
 
-Convert the byte representation to a unique identifier.
+Compute the ID of the transaction and store it in the `id` field.
+
+#### Return Value
+
+`void`
+
+### `getId()`
+
+```java
+public String getId()
+```
+
+Compute the ID of the transaction.
 
 #### Return Value
 
@@ -2165,13 +1208,13 @@ Convert the byte representation to a unique identifier.
 public Transaction sign(String passphrase)
 ```
 
-Sign the transaction using the given passphrase.
+Sign the transaction with the given passphrase.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | passphrase | Yes | Passphrase |
+| String | passphrase | Yes | Passphrase of the sender |
 
 #### Return Value
 
@@ -2183,13 +1226,32 @@ Sign the transaction using the given passphrase.
 public Transaction secondSign(String passphrase)
 ```
 
-Sign the transaction using the given second passphrase.
+Add a second signature with the given second passphrase.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | passphrase | Yes | Second passphrase |
+| String | passphrase | Yes | Second passphrase of the sender |
+
+#### Return Value
+
+`Transaction`
+
+### `multiSign()`
+
+```java
+public Transaction multiSign(String passphrase, int index)
+```
+
+Add a multi signature with the given passphrase.
+
+#### Parameters
+
+| Type | Name | Required | Description |
+| :--- | :--- | :--- | :--- |
+| String | passphrase | Yes | Passphrase of a participant |
+| int | index | Yes | Index of the participant's public key in the multi signature |
 
 #### Return Value
 
@@ -2201,7 +1263,7 @@ Sign the transaction using the given second passphrase.
 public boolean verify()
 ```
 
-Verify the transaction.
+Verify the signature of the transaction.
 
 #### Return Value
 
@@ -2213,36 +1275,36 @@ Verify the transaction.
 public boolean secondVerify(String secondPublicKey)
 ```
 
-Verify the transaction with a second public key.
+Verify the second signature of the transaction.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | secondPublicKey | Yes | Second public key |
+| String | secondPublicKey | Yes | Second public key of the sender |
 
 #### Return Value
 
 `boolean`
 
-### `parseSignatures()`
+### `multiVerify()`
 
 ```java
-public Transaction parseSignatures(String serialized, int startOffset)
+public boolean multiVerify(int min, List<String> publicKeys)
 ```
 
-Parse the signature, second signature and multi signatures.
+Verify that the transaction holds at least `min` valid multi signatures.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-| int | startOffset | Yes | Offset |
+| int | min | Yes | Minimum number of signatures |
+| List<String> | publicKeys | Yes | Public keys of the participants |
 
 #### Return Value
 
-`Transaction`
+`boolean`
 
 ### `toHashMap()`
 
@@ -2250,7 +1312,7 @@ Parse the signature, second signature and multi signatures.
 public HashMap toHashMap()
 ```
 
-Convert the transaction to its hashmap representation.
+Convert the transaction to a map, ready to broadcast with the [Client SDK](/docs/sdk/java/client/api-documentation).
 
 #### Return Value
 
@@ -2262,41 +1324,11 @@ Convert the transaction to its hashmap representation.
 public String toJson()
 ```
 
-Convert the transaction to its JSON representation.
+Convert the transaction to JSON.
 
 #### Return Value
 
 `String`
-
-### `serialize()`
-
-```java
-public String serialize()
-```
-
-Perform AIP11 compliant serialization
-
-#### Return Value
-
-`String`
-
-### `deserialize()`
-
-```java
-public static Transaction deserialize(String serialized)
-```
-
-Perform AIP11 compliant deserialization.
-
-#### Parameters
-
-| Type | Name | Required | Description |
-| :--- | :--- | :--- | :--- |
-| String | serialized | Yes | Serialized |
-
-#### Return Value
-
-`Transaction`
 
 <!-- markdownlint-disable MD026 -->
 ## org.arkecosystem.crypto.utils.Message;
@@ -2308,19 +1340,15 @@ Perform AIP11 compliant deserialization.
 public Message(String publickey, String signature, String message)
 ```
 
-Create a new message instance
+Create a new message instance.
 
 #### Parameters
 
 | Type | Name | Required | Description |
 | :--- | :--- | :--- | :--- |
-| String | publickey | Yes | Public key |
+| String | publickey | Yes | Public key of the signer |
 | String | signature | Yes | Signature |
 | String | message | Yes | Message |
-
-#### Return Value
-
-`Message`
 
 ### `sign()`
 
@@ -2328,7 +1356,7 @@ Create a new message instance
 public static Message sign(String message, String passphrase)
 ```
 
-Sign a message using the given passphrase.
+Sign a message with the given passphrase.
 
 #### Parameters
 
@@ -2347,7 +1375,7 @@ Sign a message using the given passphrase.
 public boolean verify()
 ```
 
-Verify the message contents
+Verify the signature of the message.
 
 #### Return Value
 
@@ -2359,11 +1387,11 @@ Verify the message contents
 public Map toMap()
 ```
 
-Convert the message to its map representation
+Convert the message to a map.
 
 #### Return Value
 
-`array`
+`Map`
 
 ### `toJson()`
 
@@ -2371,7 +1399,7 @@ Convert the message to its map representation
 public String toJson()
 ```
 
-Convert the message to its JSON representation
+Convert the message to JSON.
 
 #### Return Value
 
@@ -2383,7 +1411,7 @@ Convert the message to its JSON representation
 public String getMessage()
 ```
 
-Get the message content from the message object.
+Get the message.
 
 #### Return Value
 
@@ -2395,7 +1423,7 @@ Get the message content from the message object.
 public String getPublickey()
 ```
 
-Get the public key from the message.
+Get the public key of the signer.
 
 #### Return Value
 
@@ -2407,7 +1435,7 @@ Get the public key from the message.
 public String getSignature()
 ```
 
-Get the signature from the message.
+Get the signature.
 
 #### Return Value
 
@@ -2423,7 +1451,7 @@ Get the signature from the message.
 public static int time()
 ```
 
-Get the time diff between now and network start.
+Get the number of seconds since the start of the selected network.
 
 #### Return Value
 
@@ -2435,7 +1463,7 @@ Get the time diff between now and network start.
 public static long epoch()
 ```
 
-Get the network start epoch.
+Get the start time of the selected network in milliseconds since the Unix epoch.
 
 #### Return Value
 

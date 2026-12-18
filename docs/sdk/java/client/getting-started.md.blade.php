@@ -4,15 +4,7 @@ title: Getting Started
 
 ## Java installation
 
-Java can be downloaded [here](https://www.oracle.com/technetwork/java/javase/downloads/index.html).
-
-[Windows guide](https://docs.oracle.com/javase/10/install/installation-jdk-and-jre-microsoft-windows-platforms.htm#JSJIG-GUID-A7E27B90-A28D-4237-9383-A58B416071CA)
-
-[Unix guide](https://docs.oracle.com/javase/10/install/installation-jdk-and-jre-linux-platforms.htm#JSJIG-GUID-737A84E4-2EFF-4D38-8E60-3E29D1B884B8)
-
-[OSx guide](https://docs.oracle.com/javase/10/install/installation-jdk-and-jre-macos.htm#JSJIG-GUID-2FE451B0-9572-4E38-A1A5-568B77B146DE)
-
-Alternatively you can install [OpenJDK](https://openjdk.java.net/), Recently licensing on Oracle's hosted Java installation changed, so we recommend using OpenJDK.
+The client requires **Java 8 or newer**. We recommend installing an OpenJDK distribution such as [Eclipse Temurin](https://adoptium.net/), which provides installers for Windows, Linux and macOS.
 
 ## Gradle
 
@@ -24,8 +16,10 @@ To install Gradle on your operating system, follow [this guide](https://gradle.o
 
 [More detailed guide on Gradle](https://docs.gradle.org/current/userguide/getting_started.html).
 
-```bash
-compile group: 'org.arkecosystem.client', name: 'client', version: '0.1.2'
+Once installed, add the following dependency to the `build.gradle` file of your project:
+
+```java
+implementation 'org.arkecosystem:client:3.0.0'
 ```
 
 ## Maven
@@ -38,13 +32,13 @@ To install Maven on your operating system, follow [this guide](https://maven.apa
 
 [More detailed guide on Maven](https://maven.apache.org/guides/getting-started/maven-in-five-minutes.html).
 
-Once installed, you can edit the `pom.xml` file of the project and add the following values :
+Once installed, you can edit the `pom.xml` file of the project and add the following values:
 
 ```xml
 <dependency>
    <groupId>org.arkecosystem</groupId>
    <artifactId>client</artifactId>
-   <version>0.1.2</version>
+   <version>3.0.0</version>
 </dependency>
 ```
 
@@ -59,7 +53,7 @@ git clone https://github.com/<githubusername>/java-client
 ```
 
 <!-- markdownlint-disable MD029 -->
-3. Next, move into the fresh cloned directory.
+3. Next, move into the freshly cloned directory.
 <!-- markdownlint-enable MD029 -->
 
 ```bash
@@ -67,17 +61,9 @@ cd java-client
 ```
 
 <!-- markdownlint-disable MD029 -->
-4. Dependencies are now installed, you can now run the tests to see if everything is running as it should.
+4. Run the tests with the included Gradle wrapper to see if everything is running as it should. Building from source requires JDK 17 or newer.
 <!-- markdownlint-enable MD029 -->
 
-**With Maven**:
-
 ```bash
-mvn test
-```
-
-**With Gradle**:
-
-```bash
-gradle test
+./gradlew test
 ```
